@@ -139,7 +139,17 @@
         <button class="filter-btn" type="button" data-filter="lead">Lead</button>
         <button class="filter-btn" type="button" data-filter="bass">Bassi</button>
         <button class="filter-btn" type="button" data-filter="chords">Accordi</button>
+        <button class="filter-btn" type="button" data-filter="user">Le mie</button>
       </div>
+      <div class="save-row">
+        <input id="presetNameInput" class="bpm-input preset-name-input" type="text" maxlength="40" placeholder="Nome variante" />
+        <button id="savePresetBtn" class="variation-btn" type="button">SALVA</button>
+        <button id="sharePresetBtn" class="variation-btn" type="button">COPIA LINK</button>
+        <button id="exportPresetBtn" class="variation-btn" type="button">ESPORTA JSON</button>
+        <button id="importPresetBtn" class="variation-btn" type="button">IMPORTA JSON</button>
+        <input id="importPresetFile" type="file" accept="application/json,.json" hidden />
+      </div>
+      <span id="presetStatus" class="record-status" aria-live="polite"></span>
       <div id="presetCards" class="preset-cards"></div>
       <span id="midiStatus" class="record-status" aria-live="polite"></span>
     </section>

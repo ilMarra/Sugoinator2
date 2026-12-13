@@ -29,7 +29,7 @@ Pubblico principale: producer bedroom, anche poco esperti di sound design, che l
 - ✅ Delay, arpeggiatore e glitch sincronizzati al tempo.
 - ✅ Tonalità e scala bloccabile.
 - ✅ Registrazione ed export WAV di un loop.
-- Salvataggio e condivisione delle varianti utente.
+- ✅ Salvataggio e condivisione delle varianti utente.
 
 ## Fase 4 — Esperienza per principianti 🚧
 

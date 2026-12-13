@@ -13,6 +13,23 @@
   const presetKeys = Object.keys(PRESETS);
   let currentPresetKey = presetKeys[0];
   const engine = new SugoinatorEngine(clonePatch(currentPresetKey));
+  const USER_PRESETS_KEY = "sugoinator2.userPresets.v1";
+  let userPresets = {};
+  try { userPresets = JSON.parse(localStorage.getItem(USER_PRESETS_KEY) || "{}"); } catch (_) { userPresets = {}; }
+
+  function getPreset(key) {
+    return PRESETS[key] || userPresets[key] || PRESETS[presetKeys[0]];
+  }
+  function cloneAnyPreset(key) {
+    return JSON.parse(JSON.stringify(getPreset(key)));
+  }
+  function persistUserPresets() {
+    try { localStorage.setItem(USER_PRESETS_KEY, JSON.stringify(userPresets)); } catch (_) {}
+  }
+  function setPresetStatus(text) {
+    const el = document.getElementById("presetStatus");
+    if (el) el.textContent = text;
+  }
 
   let baseOctave = 3; // C3 = MIDI 48
   let chordMode = "mono";
@@ -509,9 +526,9 @@
 
   function applyPreset(key) {
     currentPresetKey = key;
-    const preset = PRESETS[key];
+    const preset = getPreset(key);
     fullPanicReset();
-    engine.loadPatch(clonePatch(key));
+    engine.loadPatch(cloneAnyPreset(key));
 
     const rec = preset.recommended || {};
     if (rec.chordMode) {
@@ -553,7 +570,7 @@
     const presetSelect = document.getElementById("presetSelect");
     if (presetSelect) {
       presetSelect.innerHTML = "";
-      Object.entries(PRESETS).forEach(([key, preset]) => {
+      Object.entries({ ...PRESETS, ...userPresets }).forEach(([key, preset]) => {
         const opt = document.createElement("option");
         opt.value = key;
         opt.textContent = preset.role ? `${preset.name} · ${preset.role}` : preset.name;
@@ -983,12 +1000,12 @@
     const container = document.getElementById("presetCards");
     if (!container) return;
     container.innerHTML = "";
-    Object.entries(PRESETS).forEach(([key, preset]) => {
+    Object.entries({ ...PRESETS, ...userPresets }).forEach(([key, preset]) => {
       const card = document.createElement("button");
       card.type = "button";
       card.className = "preset-card";
       card.dataset.preset = key;
-      card.dataset.group = presetFilterGroup(preset);
+      card.dataset.group = key.startsWith("user:") ? "user" : presetFilterGroup(preset);
       const rec = preset.recommended || {};
       card.innerHTML = `<span class="card-role"></span><span class="card-name"></span><span class="card-desc"></span><span class="card-meta"></span>`;
       card.querySelector(".card-role").textContent = preset.role || preset.category || "";
@@ -1007,6 +1024,20 @@
         applyPreset(key);
         playDemo();
       });
+      if (key.startsWith("user:")) {
+        const del = document.createElement("span");
+        del.className = "card-delete";
+        del.textContent = "×";
+        del.title = "Elimina variante";
+        del.addEventListener("click", (event) => {
+          event.stopPropagation();
+          delete userPresets[key];
+          persistUserPresets();
+          setupPresetBrowser();
+          setPresetStatus(`Variante eliminata: ${preset.name}`);
+        });
+        card.appendChild(del);
+      }
       container.appendChild(card);
     });
 
@@ -1071,6 +1102,130 @@
         midiSustained.forEach((note) => { if (!midiHeld.has(note)) triggerSourceOff(`midi:${note}`); });
         midiSustained.clear();
       }
+    }
+  }
+
+
+  function currentPatchSnapshot(name) {
+    const patch = JSON.parse(JSON.stringify(engine.patch));
+    patch.name = name || patch.name || "Variante";
+    patch.role = "Le mie varianti";
+    patch.description = "Variante personale salvata in Sugoinator 2.";
+    patch.recommended = { octave: baseOctave, chordMode, bpm };
+    return patch;
+  }
+
+  function encodeSharePayload() {
+    const payload = {
+      v: 1,
+      patch: currentPatchSnapshot(document.getElementById("presetNameInput")?.value.trim() || engine.patch.name),
+      bpm, keyRoot, scaleName, chordMode, baseOctave
+    };
+    const bytes = new TextEncoder().encode(JSON.stringify(payload));
+    let binary = "";
+    bytes.forEach((byte) => { binary += String.fromCharCode(byte); });
+    return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  function decodeSharePayload(encoded) {
+    const base64 = encoded.replace(/-/g, "+").replace(/_/g, "/");
+    const binary = atob(base64);
+    const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
+    return JSON.parse(new TextDecoder().decode(bytes));
+  }
+
+  function isValidPatch(patch) {
+    return Boolean(patch && patch.osc && patch.fx && patch.macros && patch.filter && patch.ampEnv);
+  }
+
+  function applySharedPayload(payload) {
+    if (!payload || !isValidPatch(payload.patch)) return false;
+    const key = `user:shared-${Date.now()}`;
+    userPresets[key] = payload.patch;
+    persistUserPresets();
+    if (payload.bpm) bpm = payload.bpm;
+    if (typeof payload.keyRoot === "number") keyRoot = payload.keyRoot;
+    if (payload.scaleName) scaleName = payload.scaleName;
+    setupPresetBrowser();
+    const keySelect = document.getElementById("keySelect");
+    const scaleSelect = document.getElementById("scaleSelect");
+    if (keySelect) keySelect.value = String(keyRoot);
+    if (scaleSelect) scaleSelect.value = scaleName;
+    applyPreset(key);
+    setPresetStatus(`Preset condiviso caricato e salvato in Le mie: ${payload.patch.name || "Variante"}`);
+    return true;
+  }
+
+  function setupPresetSaving() {
+    const nameInput = document.getElementById("presetNameInput");
+    const saveBtn = document.getElementById("savePresetBtn");
+    const shareBtn = document.getElementById("sharePresetBtn");
+    const exportBtn = document.getElementById("exportPresetBtn");
+    const importBtn = document.getElementById("importPresetBtn");
+    const importFile = document.getElementById("importPresetFile");
+
+    if (saveBtn) saveBtn.addEventListener("click", () => {
+      const name = nameInput?.value.trim() || `${engine.patch.name || "Preset"} variante`;
+      const key = `user:${Date.now()}`;
+      userPresets[key] = currentPatchSnapshot(name);
+      persistUserPresets();
+      setupPresetBrowser();
+      document.querySelectorAll(".preset-card").forEach((card) => {
+        card.classList.toggle("selected", card.dataset.preset === key);
+      });
+      currentPresetKey = key;
+      setPresetStatus(`Variante salvata in questo browser: ${name}`);
+      saveBtn.blur();
+    });
+
+    if (shareBtn) shareBtn.addEventListener("click", async () => {
+      const url = `${location.origin}${location.pathname}#preset=${encodeSharePayload()}`;
+      try {
+        await navigator.clipboard.writeText(url);
+        setPresetStatus("Link di condivisione copiato: chi lo apre carica questo preset.");
+      } catch (_) {
+        setPresetStatus(`Copia questo link: ${url}`);
+      }
+      shareBtn.blur();
+    });
+
+    if (exportBtn) exportBtn.addEventListener("click", () => {
+      const name = nameInput?.value.trim() || engine.patch.name || "preset";
+      const blob = new Blob([JSON.stringify(currentPatchSnapshot(name), null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `${name.replace(/[^a-z0-9]+/gi, "-")}.sugoinator.json`;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      setPresetStatus(`Preset esportato: ${link.download}`);
+      exportBtn.blur();
+    });
+
+    if (importBtn && importFile) {
+      importBtn.addEventListener("click", () => { importBtn.blur(); importFile.click(); });
+      importFile.addEventListener("change", async () => {
+        const file = importFile.files?.[0];
+        if (!file) return;
+        try {
+          const patch = JSON.parse(await file.text());
+          if (!isValidPatch(patch)) throw new Error("invalid");
+          const key = `user:${Date.now()}`;
+          userPresets[key] = { ...patch, role: "Le mie varianti" };
+          persistUserPresets();
+          setupPresetBrowser();
+          applyPreset(key);
+          setPresetStatus(`Preset importato: ${patch.name || file.name}`);
+        } catch (_) {
+          setPresetStatus("File non valido: serve un preset JSON di Sugoinator 2.");
+        }
+        importFile.value = "";
+      });
+    }
+
+    if (location.hash.startsWith("#preset=")) {
+      try { applySharedPayload(decodeSharePayload(location.hash.slice("#preset=".length))); }
+      catch (_) { setPresetStatus("Link preset non valido o danneggiato."); }
     }
   }
 
@@ -1155,7 +1310,7 @@
         if (status) status.textContent = "Nessun audio registrato.";
         return;
       }
-      const presetName = (PRESETS[currentPresetKey]?.name || "preset").replace(/[^a-z0-9]+/gi, "-");
+      const presetName = (getPreset(currentPresetKey)?.name || "preset").replace(/[^a-z0-9]+/gi, "-");
       const filename = `Sugoinator2-${presetName}-${bpm}bpm-${keyNames[keyRoot]}-${scaleName}.wav`;
       const url = URL.createObjectURL(encodeWav(audio));
       const link = document.createElement("a");
@@ -1188,6 +1343,7 @@
   // Bootstrap
   setupPresetsEasyAndPads();
   setupPresetBrowser();
+  setupPresetSaving();
   setupMidi();
   setupTransport();
   setupKnobsAndControls();

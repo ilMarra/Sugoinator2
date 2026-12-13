@@ -22,6 +22,7 @@ La base è stata copiata dal progetto originale; preset, macro, BPM, scala ed ex
 - preset browser a schede con filtri per ruolo
 - pattern demo di 2 battute per ogni preset (pulsante DEMO o doppio click sulla scheda)
 - ingresso MIDI con velocity e pedale sustain, nei browser compatibili
+- salvataggio varianti personali nel browser, condivisione tramite link ed export/import JSON
 - motore DSP Web Audio con polifonia a 10 voci e filtro per voce
 - oscillatore noise, modulazione FM per bell/toy e riverbero a convoluzione
 - high-pass automatico sui preset non-bass per lasciare spazio a 808 e Reese

@@ -765,3 +765,9 @@ body {
 .preset-card .card-name{display:block;font-weight:900;margin:3px 0}
 .preset-card .card-desc{display:block;color:var(--text-muted);font-size:.74rem;line-height:1.35;min-height:2.6em}
 .preset-card .card-meta{display:block;color:var(--text-muted);font-size:.68rem;margin-top:7px}
+
+.save-row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
+.preset-name-input{width:180px}
+.preset-card{position:relative}
+.card-delete{position:absolute;top:6px;right:8px;background:transparent;border:0;color:var(--text-muted);cursor:pointer;font-size:1rem}
+.card-delete:hover{color:var(--pink)}
