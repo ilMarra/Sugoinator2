@@ -23,6 +23,9 @@
         subOctave: 0,
         subWaveform: "triangle",
         pitchEnvAmt: 24,
+        noiseLevel: 0.03,
+        fmAmount: 0.08,
+        fmRatio: 2.0,
         pitchEnvDecay: 0.020
       },
       glide: { time: 0.012 },
@@ -42,6 +45,7 @@
         glitchMix: 0.0,
         delayTime: 0.24,
         delayFeedback: 0.28,
+        reverbMix: 0.1,
         delayMix: 0.18
       },
       master: { volume: 0.76 }
@@ -63,6 +67,9 @@
         subOctave: 2,
         subWaveform: "sine",
         pitchEnvAmt: 12,
+        noiseLevel: 0.02,
+        fmAmount: 0.28,
+        fmRatio: 3.01,
         pitchEnvDecay: 0.012
       },
       glide: { time: 0.0 },
@@ -82,6 +89,7 @@
         glitchMix: 0.0,
         delayTime: 0.22,
         delayFeedback: 0.3,
+        reverbMix: 0.16,
         delayMix: 0.2
       },
       master: { volume: 0.78 }
@@ -103,6 +111,9 @@
         subOctave: -1,
         subWaveform: "square",
         pitchEnvAmt: 3,
+        noiseLevel: 0.05,
+        fmAmount: 0.05,
+        fmRatio: 2.0,
         pitchEnvDecay: 0.018
       },
       glide: { time: 0.075 },
@@ -122,6 +133,7 @@
         glitchMix: 0.0,
         delayTime: 0.26,
         delayFeedback: 0.34,
+        reverbMix: 0.08,
         delayMix: 0.18
       },
       master: { volume: 0.75 }
@@ -143,6 +155,9 @@
         subOctave: 1,
         subWaveform: "square",
         pitchEnvAmt: 12,
+        noiseLevel: 0.12,
+        fmAmount: 0.1,
+        fmRatio: 1.0,
         pitchEnvDecay: 0.014
       },
       glide: { time: 0.035 },
@@ -162,6 +177,7 @@
         glitchMix: 0.0,
         delayTime: 0.18,
         delayFeedback: 0.30,
+        reverbMix: 0.05,
         delayMix: 0.14
       },
       master: { volume: 0.74 }
@@ -183,6 +199,9 @@
         subOctave: -1,
         subWaveform: "triangle",
         pitchEnvAmt: 24,
+        noiseLevel: 0.0,
+        fmAmount: 0.0,
+        fmRatio: 1.0,
         pitchEnvDecay: 0.048
       },
       glide: { time: 0.090 },
@@ -202,6 +221,7 @@
         glitchMix: 0.0,
         delayTime: 0.18,
         delayFeedback: 0.10,
+        reverbMix: 0.0,
         delayMix: 0.0
       },
       master: { volume: 0.78 }
@@ -223,6 +243,9 @@
         subOctave: -1,
         subWaveform: "sine",
         pitchEnvAmt: 0,
+        noiseLevel: 0.04,
+        fmAmount: 0.04,
+        fmRatio: 1.5,
         pitchEnvDecay: 0.030
       },
       glide: { time: 0.085 },
@@ -242,6 +265,7 @@
         glitchMix: 0.0,
         delayTime: 0.22,
         delayFeedback: 0.12,
+        reverbMix: 0.03,
         delayMix: 0.05
       },
       master: { volume: 0.76 }
@@ -263,6 +287,9 @@
         subOctave: 1,
         subWaveform: "triangle",
         pitchEnvAmt: 0,
+        noiseLevel: 0.02,
+        fmAmount: 0.06,
+        fmRatio: 2.0,
         pitchEnvDecay: 0.040
       },
       glide: { time: 0.050 },
@@ -282,6 +309,7 @@
         glitchMix: 0.0,
         delayTime: 0.33,
         delayFeedback: 0.34,
+        reverbMix: 0.22,
         delayMix: 0.28
       },
       master: { volume: 0.74 }
@@ -303,6 +331,9 @@
         subOctave: 2,
         subWaveform: "sine",
         pitchEnvAmt: 12,
+        noiseLevel: 0.015,
+        fmAmount: 0.42,
+        fmRatio: 2.76,
         pitchEnvDecay: 0.015
       },
       glide: { time: 0.0 },
@@ -322,6 +353,7 @@
         glitchMix: 0.0,
         delayTime: 0.29,
         delayFeedback: 0.34,
+        reverbMix: 0.2,
         delayMix: 0.26
       },
       master: { volume: 0.76 }

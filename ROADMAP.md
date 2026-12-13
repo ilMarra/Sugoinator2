@@ -39,13 +39,13 @@ Pubblico principale: producer bedroom, anche poco esperti di sound design, che l
 - Onboarding semplice e modalità Easy realmente essenziale.
 - Miglioramenti mobile.
 
-## Fase 5 — Motore audio
+## Fase 5 — Motore audio 🚧
 
-- Filtro per voce.
-- Oscillatore noise.
-- FM o parziali inarmonici per bell e suoni anime.
+- ✅ Filtro per voce.
+- ✅ Oscillatore noise.
+- ✅ FM o parziali inarmonici per bell e suoni anime.
 - Vero sample-rate reduction.
-- Riverbero.
-- Gestione migliore delle voci con chord mode.
-- High-pass automatico sui preset non-bass.
+- ✅ Riverbero.
+- ✅ Gestione migliore delle voci con chord mode.
+- ✅ High-pass automatico sui preset non-bass.
 - Espansione curata della libreria a circa 24–32 preset.

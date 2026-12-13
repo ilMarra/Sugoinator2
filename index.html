@@ -14,7 +14,7 @@
       <div class="brand-cluster">
         <div class="logo-badge">★ SUGOINATOR <span class="ver">2</span></div>
         <div class="status-pills">
-          <span class="pill" id="voiceCountDisplay">POLY: 0/6</span>
+          <span class="pill" id="voiceCountDisplay">POLY: 0/10</span>
           <span class="pill pill-safe" id="limiterLed">LIMITER: SAFE</span>
         </div>
       </div>
@@ -273,6 +273,16 @@
               <span class="knob-label">GLIDE</span>
               <span class="knob-value">0.02s</span>
             </div>
+            <div class="knob-control knob-sm" data-param="osc.noiseLevel" data-min="0" data-max="0.5" data-curve="linear" data-default="0.03" data-unit="%">
+              <div class="knob-dial"><div class="knob-indicator"></div></div>
+              <span class="knob-label">NOISE</span>
+              <span class="knob-value">3%</span>
+            </div>
+            <div class="knob-control knob-sm" data-param="osc.fmAmount" data-min="0" data-max="1" data-curve="linear" data-default="0.08" data-unit="%">
+              <div class="knob-dial"><div class="knob-indicator"></div></div>
+              <span class="knob-label">FM</span>
+              <span class="knob-value">8%</span>
+            </div>
           </div>
         </div>
 
@@ -305,7 +315,7 @@
 
         <!-- MODULE 3: MASTER FILTER & ENV -->
         <div class="dsp-module">
-          <div class="module-title">03 // MASTER FILTER &amp; ENV</div>
+          <div class="module-title">03 // VOICE FILTER &amp; ENV</div>
           <div class="select-row">
             <label class="micro-label">MODE</label>
             <select class="y2k-select-sm" data-param="filter.type">
@@ -341,7 +351,7 @@
 
         <!-- MODULE 4: MASTER LFO -->
         <div class="dsp-module">
-          <div class="module-title">04 // MASTER LFO</div>
+          <div class="module-title">04 // LFO</div>
           <div class="select-row">
             <label class="micro-label">SHAPE</label>
             <select class="y2k-select-sm" data-param="lfo.shape">
@@ -414,6 +424,11 @@
               <div class="knob-dial"><div class="knob-indicator"></div></div>
               <span class="knob-label">AIR 7k</span>
               <span class="knob-value">9.0dB</span>
+            </div>
+            <div class="knob-control knob-sm" data-param="fx.reverbMix" data-min="0" data-max="0.6" data-curve="linear" data-default="0.10" data-unit="%">
+              <div class="knob-dial"><div class="knob-indicator"></div></div>
+              <span class="knob-label">REVERB</span>
+              <span class="knob-value">10%</span>
             </div>
           </div>
         </div>

@@ -887,7 +887,7 @@
       const activeCount = engine.getActiveVoiceCount();
       if (voiceBadge && activeCount !== lastVoiceCount) {
         lastVoiceCount = activeCount;
-        voiceBadge.textContent = `POLY: ${activeCount}/6`;
+        voiceBadge.textContent = `POLY: ${activeCount}/10`;
       }
 
       const isLimiting = engine.getLimiterReduction() < -0.5;

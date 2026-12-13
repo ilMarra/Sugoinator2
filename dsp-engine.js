@@ -1,6 +1,6 @@
 /**
  * SUGOINATOR — Ultra-Lightweight Digicore / Hyperpop Web Audio DSP Engine ("Tostapane-Proof")
- * - Polifonia massima 6 voci con voice-stealing pulito (fade-out 5ms) e disconnessione immediata dei nodi.
+ * - Polifonia massima 10 voci con voice-stealing pulito (fade-out 5ms) e disconnessione immediata dei nodi.
  * - Catena FX unica condivisa sul master:
  *   Voci -> Master Filter -> WaveShaper (Bitcrush + Clip/Foldback pre-calcolati) -> High-Shelf 7kHz (airBoost)
  *   -> Glitch Gate -> Stereo Haas (~10ms R) -> Stereo Delay -> Master Safety Limiter.
@@ -10,7 +10,7 @@
 (function (global) {
   "use strict";
 
-  const MAX_VOICES = 6;
+  const MAX_VOICES = 10;
   const CURVE_SAMPLES = 2048;
 
   const CHORD_INTERVALS = {
@@ -182,6 +182,23 @@
       const haasDelayR = ctx.createDelay(0.05);
       haasDelayR.delayTime.value = 0.010;
 
+      const noiseBuffer = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+      const noiseData = noiseBuffer.getChannelData(0);
+      for (let i = 0; i < noiseData.length; i++) noiseData[i] = Math.random() * 2 - 1;
+
+      const convolver = ctx.createConvolver();
+      const impulseLength = Math.floor(ctx.sampleRate * 1.9);
+      const impulse = ctx.createBuffer(2, impulseLength, ctx.sampleRate);
+      for (let channel = 0; channel < 2; channel++) {
+        const data = impulse.getChannelData(channel);
+        for (let i = 0; i < impulseLength; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / impulseLength, 2.6);
+        }
+      }
+      convolver.buffer = impulse;
+      const reverbWet = ctx.createGain();
+      reverbWet.gain.value = this.patch.fx.reverbMix || 0;
+
       const delayL = ctx.createDelay(1.0);
       const delayR = ctx.createDelay(1.0);
       const delayFeedback = ctx.createGain();
@@ -243,6 +260,10 @@
 
       // Delay Send & Stereo Return
       glitchGate.connect(delayL);
+      glitchGate.connect(convolver);
+      convolver.connect(reverbWet);
+      reverbWet.connect(stereoMerger, 0, 0);
+      reverbWet.connect(stereoMerger, 0, 1);
       delayWetL.connect(stereoMerger, 0, 0);
       delayWetR.connect(stereoMerger, 0, 1);
 
@@ -277,6 +298,10 @@
         delayFeedback,
         delayWetL,
         delayWetR,
+        convolver,
+        reverbWet,
+        noiseBuffer,
+        dcBlocker,
         masterLimiter,
         masterGain,
         analyser
@@ -407,6 +432,7 @@
         p.fx.haasMs = Number(toward(base.fx.haasMs, 13).toFixed(1));
         p.fx.delayMix = Number(toward(base.fx.delayMix, 0.55).toFixed(3));
         p.fx.delayFeedback = Number(toward(base.fx.delayFeedback, 0.62, 0.08).toFixed(3));
+        p.fx.reverbMix = Number(toward(base.fx.reverbMix || 0, 0.42).toFixed(3));
       } else if (name === "movement") {
         p.osc.unisonDetune = Math.round(clamp(base.osc.unisonDetune + delta * 22, 0, 80));
         p.lfo.rate = Number(clamp(base.lfo.rate * Math.pow(2, delta * 0.7), 0.1, 20).toFixed(2));
@@ -442,10 +468,13 @@
       const p = this.patch;
       const n = this.nodes;
 
-      // Master Filter & LFO
-      n.masterFilter.type = p.filter.type;
-      n.masterFilter.Q.setTargetAtTime(Math.min(16, Math.max(0.5, p.filter.resonance)), now, 0.015);
-      n.masterFilter.frequency.setTargetAtTime(Math.min(18000, Math.max(30, p.filter.cutoff)), now, 0.015);
+      // Il filtro principale è per-voce; il master resta uno stadio dolce anti-alias.
+      n.masterFilter.type = "lowpass";
+      n.masterFilter.Q.setTargetAtTime(0.5, now, 0.015);
+      n.masterFilter.frequency.setTargetAtTime(17500, now, 0.015);
+      const isBass = /bass/i.test(`${p.role || ""} ${p.category || ""}`);
+      if (n.dcBlocker) n.dcBlocker.frequency.setTargetAtTime(isBass ? 24 : 90, now, 0.02);
+      if (n.reverbWet) n.reverbWet.gain.setTargetAtTime(p.fx.reverbMix || 0, now, 0.02);
 
       n.masterLfo.type = p.lfo.shape;
       n.masterLfo.frequency.setTargetAtTime(p.lfo.rate, now, 0.015);
@@ -507,6 +536,7 @@
         const shiftCents = this.pads.nightcore ? 1200 : 0;
         for (const v of this.voices) {
           for (const item of v.oscItems) {
+            if (item.isNoise || !item.osc.detune) continue;
             item.osc.detune.cancelScheduledValues(now);
             if (this.pads.laser) {
               item.osc.detune.setValueAtTime(item.baseDetune + shiftCents, now);
@@ -579,7 +609,6 @@
       const startFreq = (this.lastFreq && p.glide.time > 0.002) ? this.lastFreq : targetFreq;
       this.lastFreq = targetFreq;
 
-      this._triggerMasterFilterEnv(now);
 
       const count = Math.max(1, Math.min(4, Math.round(p.osc.unisonVoices)));
       const hasSub = p.osc.subLevel > 0.01;
@@ -593,7 +622,19 @@
       ampEnv.gain.setValueAtTime(0.0001, now);
       ampEnv.gain.linearRampToValueAtTime(peakGain, now + atk);
       ampEnv.gain.setTargetAtTime(susGain, now + atk, dec * 0.35);
-      ampEnv.connect(this.nodes.voiceBus);
+      const voiceFilter = ctx.createBiquadFilter();
+      voiceFilter.type = p.filter.type;
+      voiceFilter.Q.value = Math.min(16, Math.max(0.5, p.filter.resonance));
+      const baseCut = Math.min(17500, Math.max(35, p.filter.cutoff));
+      const peakCut = Math.min(18500, Math.max(35, baseCut + p.filterEnv.amount));
+      voiceFilter.frequency.setValueAtTime(baseCut, now);
+      if (Math.abs(p.filterEnv.amount) >= 10) {
+        voiceFilter.frequency.linearRampToValueAtTime(peakCut, now + atk);
+        voiceFilter.frequency.setTargetAtTime(baseCut, now + atk, Math.max(0.015, p.filterEnv.decay) * 0.35);
+      }
+      this.nodes.lfoFilterGain.connect(voiceFilter.frequency);
+      ampEnv.connect(voiceFilter);
+      voiceFilter.connect(this.nodes.voiceBus);
 
       const oscItems = [];
       const rawPitchAmt = p.osc.pitchEnvAmt !== undefined ? p.osc.pitchEnvAmt : (p.osc.pitchEnvAmount || 0);
@@ -621,6 +662,22 @@
         }
       };
 
+      // Modulatore FM / parziale inarmonico (bell, toy, texture anime)
+      const extraSources = [];
+      const fmAmount = Math.max(0, Math.min(1, p.osc.fmAmount || 0));
+      let fmGain = null;
+      if (fmAmount > 0.005) {
+        const modulator = ctx.createOscillator();
+        modulator.type = "sine";
+        modulator.frequency.setValueAtTime(targetFreq * (p.osc.fmRatio || 2), now);
+        fmGain = ctx.createGain();
+        fmGain.gain.setValueAtTime(fmAmount * targetFreq * 1.8, now);
+        fmGain.gain.setTargetAtTime(fmAmount * targetFreq * 0.35, now, Math.max(0.08, dec));
+        modulator.connect(fmGain);
+        modulator.start(now);
+        extraSources.push(modulator);
+      }
+
       // Oscillatori principali Unison
       for (let i = 0; i < count; i++) {
         const osc = ctx.createOscillator();
@@ -634,6 +691,7 @@
         }
 
         configurePitch(osc, 1);
+        if (fmGain) fmGain.connect(osc.frequency);
         this.nodes.lfoPitchGain.connect(osc.detune);
         osc.connect(ampEnv);
         osc.start(now);
@@ -661,10 +719,31 @@
         oscItems.push({ osc: subOsc, baseDetune: 0, extraGain: subGain, hasPitchLfo: false });
       }
 
+      const noiseLevel = Math.max(0, Math.min(0.5, p.osc.noiseLevel || 0));
+      if (noiseLevel > 0.003 && this.nodes.noiseBuffer) {
+        const noise = ctx.createBufferSource();
+        noise.buffer = this.nodes.noiseBuffer;
+        noise.loop = true;
+        const noiseFilter = ctx.createBiquadFilter();
+        noiseFilter.type = "bandpass";
+        noiseFilter.frequency.value = Math.min(9000, Math.max(500, targetFreq * 4));
+        noiseFilter.Q.value = 0.7;
+        const noiseGain = ctx.createGain();
+        noiseGain.gain.value = noiseLevel;
+        noise.connect(noiseFilter);
+        noiseFilter.connect(noiseGain);
+        noiseGain.connect(ampEnv);
+        noise.start(now, Math.random() * 1.5);
+        extraSources.push(noise);
+        oscItems.push({ osc: noise, baseDetune: 0, extraGain: noiseGain, hasPitchLfo: false, isNoise: true });
+      }
+
       const voice = {
         midi: midiNote,
         released: false,
         ampEnv,
+        voiceFilter,
+        extraSources,
         oscItems
       };
 
@@ -709,6 +788,7 @@
           for (const item of v.oscItems) {
             try { item.osc.stop(stopTime); } catch (_) {}
           }
+          (v.extraSources || []).forEach((source) => { try { source.stop(stopTime); } catch (_) {} });
         }
       }
     }
@@ -723,6 +803,7 @@
         for (const item of voice.oscItems) {
           item.osc.stop(now + 0.006);
         }
+        (voice.extraSources || []).forEach((source) => { try { source.stop(now + 0.006); } catch (_) {} });
       } catch (_) {
         this._disconnectVoiceNodes(voice);
       }
@@ -738,6 +819,15 @@
         if (item.extraGain) {
           try { item.extraGain.disconnect(); } catch (_) {}
         }
+      }
+      if (voice.extraSources) {
+        voice.extraSources.forEach((source) => { try { source.disconnect(); } catch (_) {} });
+      }
+      if (voice.voiceFilter) {
+        if (this.nodes.lfoFilterGain) {
+          try { this.nodes.lfoFilterGain.disconnect(voice.voiceFilter.frequency); } catch (_) {}
+        }
+        try { voice.voiceFilter.disconnect(); } catch (_) {}
       }
       try { voice.ampEnv.disconnect(); } catch (_) {}
     }
