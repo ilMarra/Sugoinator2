@@ -24,6 +24,12 @@
   let scaleName = "minor";
   let recordTimer = null;
   let recordCountdown = null;
+  let demoTimer = null;
+  let demoTimeouts = [];
+  let midiAccess = null;
+  let sustainPedal = false;
+  const midiHeld = new Set();
+  const midiSustained = new Set();
 
   // Tracciamento sorgenti attive -> zero note incastrate
   const activeSources = new Map(); // sourceId -> number[] (MIDI notes)
@@ -111,11 +117,11 @@
     return intervals.map((iv) => Math.min(108, rootMidi + iv));
   }
 
-  function incrementMidi(midi, chordSize = 1) {
+  function incrementMidi(midi, chordSize = 1, velocity = 0.88) {
     const prev = noteRefCount.get(midi) || 0;
     noteRefCount.set(midi, prev + 1);
     if (prev === 0) {
-      const vel = chordSize > 1 ? 0.88 / Math.sqrt(chordSize) : 0.88;
+      const vel = chordSize > 1 ? velocity / Math.sqrt(chordSize) : velocity;
       engine.noteOn(midi, vel);
     }
   }
@@ -130,7 +136,7 @@
     }
   }
 
-  function triggerSourceOn(sourceId, rootMidi) {
+  function triggerSourceOn(sourceId, rootMidi, velocity = 0.88) {
     if (activeSources.has(sourceId)) return;
     const notes = expandChord(quantizeToScale(rootMidi));
     activeSources.set(sourceId, notes);
@@ -138,7 +144,7 @@
     if (arpEnabled) {
       startOrUpdateArp();
     } else {
-      for (const m of notes) incrementMidi(m, notes.length);
+      for (const m of notes) incrementMidi(m, notes.length, velocity);
     }
     refreshKeyboardHighlights();
   }
@@ -211,6 +217,7 @@
   }
 
   function fullPanicReset() {
+    stopDemo();
     stopArp();
     activeSources.clear();
     noteRefCount.clear();
@@ -533,6 +540,9 @@
       info.textContent = bits.join(" — ");
     }
 
+    document.querySelectorAll(".preset-card").forEach((card) => {
+      card.classList.toggle("selected", card.dataset.preset === key);
+    });
     clearVariationHighlight();
     const originalBtn = document.querySelector('[data-variation="original"]');
     if (originalBtn) originalBtn.classList.add("active");
@@ -633,7 +643,7 @@
           startOrUpdateArp();
         } else if (!arpEnabled && activeSources.size > 0) {
           for (const notes of activeSources.values()) {
-            for (const m of notes) incrementMidi(m, notes.length);
+            for (const m of notes) incrementMidi(m, notes.length, velocity);
           }
         }
       });
@@ -918,6 +928,152 @@
   }
 
 
+
+  const DEMO_PATTERNS = {
+    kawaiiBubble: [[0,0,2],[2,3,2],[4,7,2],[6,12,2],[8,10,2],[10,7,2],[12,3,2],[14,7,2],[16,0,2],[18,3,2],[20,7,2],[22,15,2],[24,12,2],[26,10,2],[28,7,4]],
+    crystalToy: [[0,12,6],[6,7,4],[10,15,6],[16,12,6],[22,10,4],[26,7,6]],
+    futuristicSaw: [[0,0,7],[8,3,7],[16,7,7],[24,10,4],[28,7,4]],
+    bitCrushedGameboy: [[0,12,1],[2,12,1],[4,15,1],[6,12,1],[8,10,1],[10,12,1],[12,19,1],[14,15,1],[16,12,1],[18,12,1],[20,15,1],[22,17,1],[24,19,3],[28,15,3]],
+    blown808: [[0,0,5],[6,0,3],[10,3,3],[16,0,5],[22,-2,3],[26,0,3],[29,5,3]],
+    cyberReese: [[0,0,14],[16,-4,14]],
+    animeMaj7Cloud: [[0,0,15],[16,-4,15]],
+    nostalgiaBell: [[0,12,8],[8,10,6],[14,7,6],[20,3,6],[26,0,6]]
+  };
+
+  function stopDemo() {
+    if (demoTimer) clearInterval(demoTimer);
+    demoTimer = null;
+    demoTimeouts.forEach((id) => clearTimeout(id));
+    demoTimeouts = [];
+    [...activeSources.keys()].filter((id) => id.startsWith("demo:")).forEach((id) => triggerSourceOff(id));
+    const btn = document.getElementById("demoBtn");
+    if (btn) { btn.textContent = "▶ DEMO"; btn.classList.remove("active"); }
+  }
+
+  function playDemo() {
+    if (demoTimer) { stopDemo(); return; }
+    engine.initAudio();
+    const pattern = DEMO_PATTERNS[currentPresetKey] || DEMO_PATTERNS.kawaiiBubble;
+    const stepMs = 60000 / bpm / 4;
+    const rootMidi = (baseOctave + 1) * 12 + keyRoot;
+    let step = 0;
+    const btn = document.getElementById("demoBtn");
+    if (btn) { btn.textContent = "■ STOP DEMO"; btn.classList.add("active"); }
+    const tick = () => {
+      pattern.filter(([eventStep]) => eventStep === step).forEach(([, semi, len], index) => {
+        const sourceId = `demo:${step}:${index}`;
+        triggerSourceOn(sourceId, rootMidi + semi, 0.9);
+        demoTimeouts.push(setTimeout(() => triggerSourceOff(sourceId), Math.max(60, len * stepMs - 20)));
+      });
+      step = (step + 1) % 32;
+    };
+    tick();
+    demoTimer = setInterval(tick, stepMs);
+  }
+
+  function presetFilterGroup(preset) {
+    const role = (preset.role || "").toLowerCase();
+    if (role.includes("basso")) return "bass";
+    if (role.includes("accordi")) return "chords";
+    if (role.includes("lead")) return "lead";
+    return "melody";
+  }
+
+  function setupPresetBrowser() {
+    const container = document.getElementById("presetCards");
+    if (!container) return;
+    container.innerHTML = "";
+    Object.entries(PRESETS).forEach(([key, preset]) => {
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "preset-card";
+      card.dataset.preset = key;
+      card.dataset.group = presetFilterGroup(preset);
+      const rec = preset.recommended || {};
+      card.innerHTML = `<span class="card-role"></span><span class="card-name"></span><span class="card-desc"></span><span class="card-meta"></span>`;
+      card.querySelector(".card-role").textContent = preset.role || preset.category || "";
+      card.querySelector(".card-name").textContent = preset.name;
+      card.querySelector(".card-desc").textContent = preset.description || "";
+      card.querySelector(".card-meta").textContent = `${rec.bpm || bpm} BPM · OCT ${rec.octave || baseOctave} · doppio click = demo`;
+      card.classList.toggle("selected", key === currentPresetKey);
+      card.addEventListener("click", () => {
+        const select = document.getElementById("presetSelect");
+        if (select) select.value = key;
+        applyPreset(key);
+      });
+      card.addEventListener("dblclick", () => {
+        const select = document.getElementById("presetSelect");
+        if (select) select.value = key;
+        applyPreset(key);
+        playDemo();
+      });
+      container.appendChild(card);
+    });
+
+    document.querySelectorAll(".filter-btn[data-filter]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const filter = btn.dataset.filter;
+        document.querySelectorAll(".preset-card").forEach((card) => {
+          card.style.display = filter === "all" || card.dataset.group === filter ? "" : "none";
+        });
+        btn.blur();
+      });
+    });
+
+    const demoBtn = document.getElementById("demoBtn");
+    if (demoBtn) demoBtn.addEventListener("click", () => { demoBtn.blur(); playDemo(); });
+  }
+
+  function setupMidi() {
+    const btn = document.getElementById("midiBtn");
+    const status = document.getElementById("midiStatus");
+    if (!btn) return;
+    btn.addEventListener("click", async () => {
+      btn.blur();
+      if (!navigator.requestMIDIAccess) {
+        if (status) status.textContent = "MIDI non supportato da questo browser: prova Chrome o Edge.";
+        return;
+      }
+      try {
+        midiAccess = await navigator.requestMIDIAccess();
+        const connectInputs = () => {
+          const inputs = [...midiAccess.inputs.values()];
+          inputs.forEach((input) => { input.onmidimessage = handleMidiMessage; });
+          if (status) status.textContent = inputs.length
+            ? `MIDI collegato: ${inputs.map((input) => input.name || "dispositivo MIDI").join(", ")}`
+            : "MIDI attivo, ma nessuna tastiera rilevata. Collegala e riprova.";
+          btn.classList.toggle("active", inputs.length > 0);
+        };
+        midiAccess.onstatechange = connectInputs;
+        connectInputs();
+      } catch (_) {
+        if (status) status.textContent = "Accesso MIDI negato o non disponibile.";
+      }
+    });
+  }
+
+  function handleMidiMessage(event) {
+    const [statusByte, data1, data2] = event.data;
+    const command = statusByte & 0xf0;
+    if (command === 0x90 && data2 > 0) {
+      midiHeld.add(data1);
+      midiSustained.delete(data1);
+      triggerSourceOn(`midi:${data1}`, data1, Math.max(0.15, data2 / 127));
+    } else if (command === 0x80 || (command === 0x90 && data2 === 0)) {
+      midiHeld.delete(data1);
+      if (sustainPedal) midiSustained.add(data1);
+      else triggerSourceOff(`midi:${data1}`);
+    } else if (command === 0xb0 && data1 === 64) {
+      sustainPedal = data2 >= 64;
+      if (!sustainPedal) {
+        midiSustained.forEach((note) => { if (!midiHeld.has(note)) triggerSourceOff(`midi:${note}`); });
+        midiSustained.clear();
+      }
+    }
+  }
+
   function encodeWav({ sampleRate, left, right }) {
     const frames = Math.min(left.length, right.length);
     const buffer = new ArrayBuffer(44 + frames * 4);
@@ -1031,6 +1187,8 @@
 
   // Bootstrap
   setupPresetsEasyAndPads();
+  setupPresetBrowser();
+  setupMidi();
   setupTransport();
   setupKnobsAndControls();
   buildKeyboard();

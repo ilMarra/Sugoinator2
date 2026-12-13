@@ -19,6 +19,9 @@ La base è stata copiata dal progetto originale; preset, macro, BPM, scala ed ex
 - BPM con delay, arpeggiatore e glitch sincronizzati
 - tonalità e scala bloccabile, con note fuori scala attenuate sulla tastiera
 - registrazione loop da 2, 4 o 8 battute ed export WAV stereo
+- preset browser a schede con filtri per ruolo
+- pattern demo di 2 battute per ogni preset (pulsante DEMO o doppio click sulla scheda)
+- ingresso MIDI con velocity e pedale sustain, nei browser compatibili
 - motore DSP Web Audio con polifonia a 6 voci
 - chord mode, auto-arp e pad FX momentanei
 - nessun framework e nessuna dipendenza esterna

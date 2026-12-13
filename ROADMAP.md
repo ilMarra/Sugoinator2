@@ -31,11 +31,11 @@ Pubblico principale: producer bedroom, anche poco esperti di sound design, che l
 - ✅ Registrazione ed export WAV di un loop.
 - Salvataggio e condivisione delle varianti utente.
 
-## Fase 4 — Esperienza per principianti
+## Fase 4 — Esperienza per principianti 🚧
 
-- Preset browser a schede con ruolo, mood ed energia.
-- Pattern demo per ogni preset.
-- Supporto MIDI in ingresso.
+- ✅ Preset browser a schede con ruolo, mood ed energia.
+- ✅ Pattern demo per ogni preset.
+- ✅ Supporto MIDI in ingresso.
 - Onboarding semplice e modalità Easy realmente essenziale.
 - Miglioramenti mobile.
 

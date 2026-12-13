@@ -123,6 +123,27 @@
       </div>
     </section>
 
+
+    <!-- PRESET BROWSER + DEMO + MIDI -->
+    <section class="preset-browser" aria-label="Preset browser">
+      <div class="browser-header">
+        <span class="deco-tag">✦ PRESET BROWSER ✦</span>
+        <div class="transport-row">
+          <button id="demoBtn" class="variation-btn" type="button">▶ DEMO</button>
+          <button id="midiBtn" class="variation-btn" type="button">COLLEGA MIDI</button>
+        </div>
+      </div>
+      <div class="filter-row" role="group" aria-label="Filtra preset">
+        <button class="filter-btn active" type="button" data-filter="all">Tutti</button>
+        <button class="filter-btn" type="button" data-filter="melody">Melodie</button>
+        <button class="filter-btn" type="button" data-filter="lead">Lead</button>
+        <button class="filter-btn" type="button" data-filter="bass">Bassi</button>
+        <button class="filter-btn" type="button" data-filter="chords">Accordi</button>
+      </div>
+      <div id="presetCards" class="preset-cards"></div>
+      <span id="midiStatus" class="record-status" aria-live="polite"></span>
+    </section>
+
     <!-- EASY MODE PANEL (DEFAULT: "APRI E BOOM") -->
     <section id="easyPanel" class="panel-easy">
       <div class="macro-header">

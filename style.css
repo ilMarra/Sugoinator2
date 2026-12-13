@@ -752,3 +752,16 @@ body {
 .record-btn.recording { background: var(--pink); color: #fff; }
 .record-status { display: block; min-height: 1em; margin-top: 4px; font-size: 0.7rem; color: var(--text-muted); }
 #pianoKeyboard [data-semi].out-of-scale { opacity: 0.38; }
+
+.browser-header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.filter-row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.filter-btn{background:#0d0a1c;border:2px solid var(--border-dim);border-radius:999px;color:var(--text-muted);cursor:pointer;font:inherit;font-size:.72rem;font-weight:800;padding:6px 12px}
+.filter-btn.active{border-color:var(--cyan);color:var(--text-main)}
+.preset-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.preset-card{background:#0d0a1c;border:2px solid var(--border-dim);border-radius:10px;color:var(--text-main);cursor:pointer;font:inherit;padding:12px;text-align:left}
+.preset-card:hover{border-color:var(--cyan)}
+.preset-card.selected{border-color:var(--pink);box-shadow:0 0 0 1px var(--pink)}
+.preset-card .card-role{display:block;color:var(--cyan);font-size:.66rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase}
+.preset-card .card-name{display:block;font-weight:900;margin:3px 0}
+.preset-card .card-desc{display:block;color:var(--text-muted);font-size:.74rem;line-height:1.35;min-height:2.6em}
+.preset-card .card-meta{display:block;color:var(--text-muted);font-size:.68rem;margin-top:7px}
