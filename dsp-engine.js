@@ -66,6 +66,9 @@
       this.voices = [];
       this.activeChords = new Map();
       this.chordMode = "mono";
+      this.bpm = 150;
+      this.syncEnabled = true;
+      this.recording = null;
       this.lastFreq = null;
       this.nodes = {};
 
@@ -282,11 +285,66 @@
       this.applyAllParameters();
     }
 
+    setBpm(bpm) {
+      this.bpm = Math.max(60, Math.min(220, Number(bpm) || 150));
+      if (this.ctx) this.applyAllParameters();
+    }
+
+    setSyncEnabled(enabled) {
+      this.syncEnabled = Boolean(enabled);
+      if (this.ctx) this.applyAllParameters();
+    }
+
+    getBeatSeconds() {
+      return 60 / this.bpm;
+    }
+
+    startRecording() {
+      this.initAudio();
+      if (this.recording) return false;
+      const ctx = this.ctx;
+      const processor = ctx.createScriptProcessor(4096, 2, 2);
+      const mute = ctx.createGain();
+      mute.gain.value = 0;
+      const chunksL = [];
+      const chunksR = [];
+      processor.onaudioprocess = (event) => {
+        const input = event.inputBuffer;
+        chunksL.push(new Float32Array(input.getChannelData(0)));
+        chunksR.push(new Float32Array(input.numberOfChannels > 1 ? input.getChannelData(1) : input.getChannelData(0)));
+      };
+      this.nodes.analyser.connect(processor);
+      processor.connect(mute);
+      mute.connect(ctx.destination);
+      this.recording = { processor, mute, chunksL, chunksR, sampleRate: ctx.sampleRate };
+      return true;
+    }
+
+    stopRecording() {
+      if (!this.recording) return null;
+      const rec = this.recording;
+      this.recording = null;
+      try { this.nodes.analyser.disconnect(rec.processor); } catch (_) {}
+      try { rec.processor.disconnect(); rec.mute.disconnect(); } catch (_) {}
+      rec.processor.onaudioprocess = null;
+      const merge = (chunks) => {
+        const total = chunks.reduce((sum, chunk) => sum + chunk.length, 0);
+        const out = new Float32Array(total);
+        let offset = 0;
+        chunks.forEach((chunk) => { out.set(chunk, offset); offset += chunk.length; });
+        return out;
+      };
+      return { sampleRate: rec.sampleRate, left: merge(rec.chunksL), right: merge(rec.chunksR) };
+    }
+
     setChordMode(mode) {
       if (mode in CHORD_INTERVALS) {
         this.chordMode = mode;
       } else {
         this.chordMode = "mono";
+      this.bpm = 150;
+      this.syncEnabled = true;
+      this.recording = null;
       }
     }
 
@@ -414,15 +472,18 @@
       n.haasDelayR.delayTime.setTargetAtTime(haasSec, now, 0.015);
 
       // Glitch Gate
-      const activeGlitchRate = this.pads.glitch ? 37.33 : p.fx.glitchRate;
+      const activeGlitchRate = this.syncEnabled
+        ? (this.bpm / 60) * (this.pads.glitch ? 8 : 4)
+        : (this.pads.glitch ? 37.33 : p.fx.glitchRate);
       const activeGlitchMix = this.pads.glitch ? 1.0 : p.fx.glitchMix;
       n.glitchLfo.frequency.setTargetAtTime(activeGlitchRate, now, 0.008);
       n.glitchGate.gain.setTargetAtTime(1.0 - activeGlitchMix * 0.5, now, 0.008);
       n.glitchLfoDepth.gain.setTargetAtTime(activeGlitchMix * 0.5, now, 0.008);
 
       // Stereo Ping-Pong Delay
-      n.delayL.delayTime.setTargetAtTime(p.fx.delayTime, now, 0.02);
-      n.delayR.delayTime.setTargetAtTime(p.fx.delayTime, now, 0.02);
+      const effectiveDelayTime = this.syncEnabled ? this.getBeatSeconds() / 2 : p.fx.delayTime;
+      n.delayL.delayTime.setTargetAtTime(effectiveDelayTime, now, 0.02);
+      n.delayR.delayTime.setTargetAtTime(effectiveDelayTime, now, 0.02);
       n.delayFeedback.gain.setTargetAtTime(Math.min(0.80, p.fx.delayFeedback), now, 0.02);
       n.delayWetL.gain.setTargetAtTime(p.fx.delayMix, now, 0.02);
       n.delayWetR.gain.setTargetAtTime(p.fx.delayMix, now, 0.02);

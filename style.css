@@ -719,3 +719,36 @@ body {
   border-color: var(--pink);
   color: var(--text-main);
 }
+
+.transport-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: end;
+  justify-content: space-between;
+}
+.transport-row { display: flex; gap: 8px; align-items: center; }
+.bpm-input {
+  width: 72px;
+  background: #0d0a1c;
+  border: 2px solid var(--border-dim);
+  border-radius: 8px;
+  color: var(--text-main);
+  font: inherit;
+  font-weight: 800;
+  padding: 7px 8px;
+}
+.record-btn {
+  background: #2a0a1c;
+  border: 2px solid var(--pink);
+  border-radius: 8px;
+  color: var(--text-main);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.74rem;
+  font-weight: 800;
+  padding: 8px 10px;
+}
+.record-btn.recording { background: var(--pink); color: #fff; }
+.record-status { display: block; min-height: 1em; margin-top: 4px; font-size: 0.7rem; color: var(--text-muted); }
+#pianoKeyboard [data-semi].out-of-scale { opacity: 0.38; }

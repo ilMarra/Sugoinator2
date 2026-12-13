@@ -10,12 +10,15 @@ Sugoinator 2 nasce come evoluzione separata del progetto originale [Sugoinator](
 
 ## Stato attuale
 
-La base è stata copiata dal progetto originale e la Fase 1 (preset e macro) è completata:
+La base è stata copiata dal progetto originale; preset, macro, BPM, scala ed export WAV sono implementati:
 
 - interfaccia Easy / Advanced
 - 8 preset digicore, hyperpop e kawaii ribilanciati per il mix, con ruolo, descrizione, ottava, chord mode e BPM consigliati
 - macro relative Bright / Destroy / Space / Movement, centrate sul preset originale
 - varianti rapide Original / Clean / Wide / Destroyed
+- BPM con delay, arpeggiatore e glitch sincronizzati
+- tonalità e scala bloccabile, con note fuori scala attenuate sulla tastiera
+- registrazione loop da 2, 4 o 8 battute ed export WAV stereo
 - motore DSP Web Audio con polifonia a 6 voci
 - chord mode, auto-arp e pad FX momentanei
 - nessun framework e nessuna dipendenza esterna

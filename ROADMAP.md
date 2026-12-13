@@ -23,12 +23,12 @@ Pubblico principale: producer bedroom, anche poco esperti di sound design, che l
 - Macro principali: Bright, Destroy, Space e Movement.
 - Evitare salti di volume e cambiamenti improvvisi al primo movimento.
 
-## Fase 3 — Ponte con la DAW
+## Fase 3 — Ponte con la DAW 🚧
 
-- BPM impostabile.
-- Delay, arpeggiatore e glitch sincronizzati al tempo.
-- Tonalità e scala bloccabile.
-- Registrazione ed export WAV di un loop.
+- ✅ BPM impostabile.
+- ✅ Delay, arpeggiatore e glitch sincronizzati al tempo.
+- ✅ Tonalità e scala bloccabile.
+- ✅ Registrazione ed export WAV di un loop.
 - Salvataggio e condivisione delle varianti utente.
 
 ## Fase 4 — Esperienza per principianti

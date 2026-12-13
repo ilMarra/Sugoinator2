@@ -18,6 +18,12 @@
   let chordMode = "mono";
   let arpEnabled = false;
   let arpRate = "1/16";
+  let bpm = 150;
+  let syncEnabled = true;
+  let keyRoot = 9; // A
+  let scaleName = "minor";
+  let recordTimer = null;
+  let recordCountdown = null;
 
   // Tracciamento sorgenti attive -> zero note incastrate
   const activeSources = new Map(); // sourceId -> number[] (MIDI notes)
@@ -41,6 +47,41 @@
     "1/16": 107,
     "1/32": 54
   };
+
+  const SCALES = {
+    off: null,
+    major: [0, 2, 4, 5, 7, 9, 11],
+    minor: [0, 2, 3, 5, 7, 8, 10],
+    majorPent: [0, 2, 4, 7, 9],
+    minorPent: [0, 3, 5, 7, 10],
+    dorian: [0, 2, 3, 5, 7, 9, 10]
+  };
+
+  function quantizeToScale(midi) {
+    const scale = SCALES[scaleName];
+    if (!scale) return midi;
+    let best = midi;
+    let bestDistance = Infinity;
+    for (let candidate = midi - 6; candidate <= midi + 6; candidate++) {
+      const pc = ((candidate - keyRoot) % 12 + 12) % 12;
+      if (!scale.includes(pc)) continue;
+      const distance = Math.abs(candidate - midi);
+      if (distance < bestDistance) { best = candidate; bestDistance = distance; }
+    }
+    return best;
+  }
+
+  function arpIntervalMs() {
+    if (!syncEnabled) return ARP_INTERVAL_MS[arpRate] || 107;
+    const beatMs = 60000 / bpm;
+    return { "1/8": beatMs / 2, "1/16": beatMs / 4, "1/32": beatMs / 8 }[arpRate] || beatMs / 4;
+  }
+
+  function restartArpIfActive() {
+    if (!arpEnabled || activeSources.size === 0) return;
+    stopArp();
+    startOrUpdateArp();
+  }
 
   const KEY_TO_SEMITONE = {
     KeyA: 0,  // C
@@ -91,7 +132,7 @@
 
   function triggerSourceOn(sourceId, rootMidi) {
     if (activeSources.has(sourceId)) return;
-    const notes = expandChord(rootMidi);
+    const notes = expandChord(quantizeToScale(rootMidi));
     activeSources.set(sourceId, notes);
 
     if (arpEnabled) {
@@ -154,7 +195,7 @@
     };
 
     tick();
-    arpTimer = setInterval(tick, ARP_INTERVAL_MS[arpRate] || 107);
+    arpTimer = setInterval(tick, arpIntervalMs());
   }
 
   function stopArp() {
@@ -202,6 +243,9 @@
     document.querySelectorAll("#pianoKeyboard [data-semi]").forEach((el) => {
       const semi = Number(el.dataset.semi);
       el.classList.toggle("active", activeSemis.has(semi));
+      const scale = SCALES[scaleName];
+      const pc = (((baseMidi + semi - keyRoot) % 12) + 12) % 12;
+      el.classList.toggle("out-of-scale", Boolean(scale && !scale.includes(pc)));
     });
   }
 
@@ -473,6 +517,13 @@
       const octDisplay = document.getElementById("octaveDisplay");
       if (octDisplay) octDisplay.textContent = `OCT ${baseOctave}`;
       refreshKeyboardHighlights();
+    }
+
+    if (rec.bpm) {
+      bpm = rec.bpm;
+      engine.setBpm(bpm);
+      const bpmInput = document.getElementById("bpmInput");
+      if (bpmInput) bpmInput.value = String(bpm);
     }
 
     const info = document.getElementById("presetInfo");
@@ -866,8 +917,121 @@
     requestAnimationFrame(loop);
   }
 
+
+  function encodeWav({ sampleRate, left, right }) {
+    const frames = Math.min(left.length, right.length);
+    const buffer = new ArrayBuffer(44 + frames * 4);
+    const view = new DataView(buffer);
+    const writeText = (offset, text) => {
+      for (let i = 0; i < text.length; i++) view.setUint8(offset + i, text.charCodeAt(i));
+    };
+    writeText(0, "RIFF"); view.setUint32(4, 36 + frames * 4, true);
+    writeText(8, "WAVE"); writeText(12, "fmt ");
+    view.setUint32(16, 16, true); view.setUint16(20, 1, true);
+    view.setUint16(22, 2, true); view.setUint32(24, sampleRate, true);
+    view.setUint32(28, sampleRate * 4, true); view.setUint16(32, 4, true);
+    view.setUint16(34, 16, true); writeText(36, "data");
+    view.setUint32(40, frames * 4, true);
+    let offset = 44;
+    for (let i = 0; i < frames; i++) {
+      [left[i], right[i]].forEach((sample) => {
+        const clamped = Math.max(-1, Math.min(1, sample));
+        view.setInt16(offset, clamped < 0 ? clamped * 0x8000 : clamped * 0x7fff, true);
+        offset += 2;
+      });
+    }
+    return new Blob([buffer], { type: "audio/wav" });
+  }
+
+  function setupTransport() {
+    const bpmInput = document.getElementById("bpmInput");
+    const syncBtn = document.getElementById("syncToggleBtn");
+    const keySelect = document.getElementById("keySelect");
+    const scaleSelect = document.getElementById("scaleSelect");
+    const recordBtn = document.getElementById("recordBtn");
+    const barsSelect = document.getElementById("recordBarsSelect");
+    const status = document.getElementById("recordStatus");
+    const keyNames = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+
+    engine.setBpm(bpm);
+    engine.setSyncEnabled(syncEnabled);
+
+    if (bpmInput) bpmInput.addEventListener("change", () => {
+      bpm = Math.max(60, Math.min(220, Number(bpmInput.value) || 150));
+      bpmInput.value = String(bpm);
+      engine.setBpm(bpm);
+      restartArpIfActive();
+      bpmInput.blur();
+    });
+
+    if (syncBtn) syncBtn.addEventListener("click", () => {
+      syncEnabled = !syncEnabled;
+      engine.setSyncEnabled(syncEnabled);
+      syncBtn.textContent = syncEnabled ? "SYNC ON" : "SYNC OFF";
+      syncBtn.classList.toggle("active", syncEnabled);
+      syncBtn.setAttribute("aria-pressed", String(syncEnabled));
+      restartArpIfActive();
+      syncBtn.blur();
+    });
+
+    if (keySelect) keySelect.addEventListener("change", () => {
+      keyRoot = Number(keySelect.value);
+      refreshKeyboardHighlights();
+      keySelect.blur();
+    });
+
+    if (scaleSelect) scaleSelect.addEventListener("change", () => {
+      scaleName = scaleSelect.value;
+      refreshKeyboardHighlights();
+      scaleSelect.blur();
+    });
+
+    const finishRecording = () => {
+      if (recordTimer) clearTimeout(recordTimer);
+      if (recordCountdown) clearInterval(recordCountdown);
+      recordTimer = null; recordCountdown = null;
+      const audio = engine.stopRecording();
+      if (recordBtn) {
+        recordBtn.classList.remove("recording");
+        recordBtn.textContent = "● REC LOOP";
+      }
+      if (!audio || audio.left.length === 0) {
+        if (status) status.textContent = "Nessun audio registrato.";
+        return;
+      }
+      const presetName = (PRESETS[currentPresetKey]?.name || "preset").replace(/[^a-z0-9]+/gi, "-");
+      const filename = `Sugoinator2-${presetName}-${bpm}bpm-${keyNames[keyRoot]}-${scaleName}.wav`;
+      const url = URL.createObjectURL(encodeWav(audio));
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      if (status) status.textContent = `WAV esportato: ${filename}`;
+    };
+
+    if (recordBtn) recordBtn.addEventListener("click", () => {
+      recordBtn.blur();
+      if (engine.recording) { finishRecording(); return; }
+      const bars = Number(barsSelect?.value || 4);
+      const durationMs = bars * 4 * (60000 / bpm);
+      if (!engine.startRecording()) return;
+      recordBtn.classList.add("recording");
+      recordBtn.textContent = "■ STOP";
+      const startedAt = Date.now();
+      const updateStatus = () => {
+        const remaining = Math.max(0, durationMs - (Date.now() - startedAt));
+        if (status) status.textContent = `Registrazione loop: ${(remaining / 1000).toFixed(1)}s — suona ora`;
+      };
+      updateStatus();
+      recordCountdown = setInterval(updateStatus, 100);
+      recordTimer = setTimeout(finishRecording, durationMs);
+    });
+  }
+
   // Bootstrap
   setupPresetsEasyAndPads();
+  setupTransport();
   setupKnobsAndControls();
   buildKeyboard();
   setupComputerKeyboard();

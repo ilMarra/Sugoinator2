@@ -76,6 +76,53 @@
       </div>
     </section>
 
+
+    <!-- TRANSPORT: BPM, SCALE LOCK, WAV EXPORT -->
+    <section class="transport-strip" aria-label="BPM, scala ed export">
+      <div class="perf-group">
+        <label for="bpmInput" class="micro-label">BPM</label>
+        <div class="transport-row">
+          <input id="bpmInput" class="bpm-input" type="number" min="60" max="220" step="1" value="150" />
+          <button id="syncToggleBtn" class="toggle-btn active" type="button" aria-pressed="true">SYNC ON</button>
+        </div>
+      </div>
+
+      <div class="perf-group">
+        <label for="keySelect" class="micro-label">TONALITÀ</label>
+        <select id="keySelect" class="y2k-select">
+          <option value="0">C</option><option value="1">C#</option><option value="2">D</option>
+          <option value="3">D#</option><option value="4">E</option><option value="5">F</option>
+          <option value="6">F#</option><option value="7">G</option><option value="8">G#</option>
+          <option value="9" selected>A</option><option value="10">A#</option><option value="11">B</option>
+        </select>
+      </div>
+
+      <div class="perf-group">
+        <label for="scaleSelect" class="micro-label">SCALA</label>
+        <select id="scaleSelect" class="y2k-select">
+          <option value="off">Libera</option>
+          <option value="minor" selected>Minore</option>
+          <option value="major">Maggiore</option>
+          <option value="minorPent">Pentatonica min.</option>
+          <option value="majorPent">Pentatonica magg.</option>
+          <option value="dorian">Dorica</option>
+        </select>
+      </div>
+
+      <div class="perf-group">
+        <label for="recordBarsSelect" class="micro-label">EXPORT WAV</label>
+        <div class="transport-row">
+          <select id="recordBarsSelect" class="y2k-select-sm" aria-label="Battute da registrare">
+            <option value="2">2 battute</option>
+            <option value="4" selected>4 battute</option>
+            <option value="8">8 battute</option>
+          </select>
+          <button id="recordBtn" class="record-btn" type="button">● REC LOOP</button>
+        </div>
+        <span id="recordStatus" class="record-status" aria-live="polite"></span>
+      </div>
+    </section>
+
     <!-- EASY MODE PANEL (DEFAULT: "APRI E BOOM") -->
     <section id="easyPanel" class="panel-easy">
       <div class="macro-header">
