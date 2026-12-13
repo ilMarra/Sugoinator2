@@ -13,7 +13,7 @@ Sugoinator 2 nasce come evoluzione separata del progetto originale [Sugoinator](
 La base è stata copiata dal progetto originale; preset, macro, BPM, scala ed export WAV sono implementati:
 
 - interfaccia Easy / Advanced
-- 8 preset digicore, hyperpop e kawaii ribilanciati per il mix, con ruolo, descrizione, ottava, chord mode e BPM consigliati
+- 24 preset digicore, hyperpop e kawaii ribilanciati per il mix, con ruolo, descrizione, ottava, chord mode e BPM consigliati
 - macro relative Bright / Destroy / Space / Movement, centrate sul preset originale
 - varianti rapide Original / Clean / Wide / Destroyed
 - BPM con delay, arpeggiatore e glitch sincronizzati

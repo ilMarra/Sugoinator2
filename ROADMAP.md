@@ -48,4 +48,4 @@ Pubblico principale: producer bedroom, anche poco esperti di sound design, che l
 - ✅ Riverbero.
 - ✅ Gestione migliore delle voci con chord mode.
 - ✅ High-pass automatico sui preset non-bass.
-- Espansione curata della libreria a circa 24–32 preset.
+- ✅ Espansione curata della libreria a 24 preset.
