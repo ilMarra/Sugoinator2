@@ -1,6 +1,6 @@
 /**
  * SUGOINATOR — UI Controller, Chord Engine, Auto-Arp & Zero-Stuck-Note Keyboard
- * - Collegato agli 8 preset Digicore/Hyperpop/Kawaii e alle macro principali (DESTROY, BRIGHT/FILTER, SPACE).
+ * - Collegato agli 8 preset Digicore/Hyperpop/Kawaii e alle macro relative (BRIGHT, DESTROY, SPACE, MOVEMENT).
  * - Ignora e.repeat, traccia tutte le sorgenti note in Map/Set e rilascia tutto su blur/visibilitychange.
  * - Oscilloscopio eco a 30fps attivo solo quando ci sono voci che suonano.
  */
@@ -375,6 +375,7 @@
         const deltaNorm = (startY - e.clientY) / sensitivity;
         const newVal = normToValue(startNorm + deltaNorm, min, max, curve, step);
         engine.setParameter(path, newVal);
+        if (path.startsWith("macros.")) clearVariationHighlight();
         syncUIFromPatch();
       };
 
@@ -402,6 +403,7 @@
         const delta = e.deltaY < 0 ? 0.035 : -0.035;
         const newVal = normToValue(curNorm + delta, min, max, curve, step);
         engine.setParameter(path, newVal);
+        if (path.startsWith("macros.")) clearVariationHighlight();
         syncUIFromPatch();
       }, { passive: false });
 
@@ -449,6 +451,43 @@
     }
   }
 
+
+  function clearVariationHighlight() {
+    document.querySelectorAll(".variation-btn").forEach((btn) => btn.classList.remove("active"));
+  }
+
+  function applyPreset(key) {
+    currentPresetKey = key;
+    const preset = PRESETS[key];
+    fullPanicReset();
+    engine.loadPatch(clonePatch(key));
+
+    const rec = preset.recommended || {};
+    if (rec.chordMode) {
+      chordMode = rec.chordMode;
+      const chordSelect = document.getElementById("chordModeSelect");
+      if (chordSelect) chordSelect.value = chordMode;
+    }
+    if (rec.octave) {
+      baseOctave = rec.octave;
+      const octDisplay = document.getElementById("octaveDisplay");
+      if (octDisplay) octDisplay.textContent = `OCT ${baseOctave}`;
+      refreshKeyboardHighlights();
+    }
+
+    const info = document.getElementById("presetInfo");
+    if (info) {
+      const bits = [preset.role, preset.description].filter(Boolean);
+      if (rec.bpm) bits.push(`BPM consigliato: ${rec.bpm}`);
+      info.textContent = bits.join(" — ");
+    }
+
+    clearVariationHighlight();
+    const originalBtn = document.querySelector('[data-variation="original"]');
+    if (originalBtn) originalBtn.classList.add("active");
+    syncUIFromPatch();
+  }
+
   function setupPresetsEasyAndPads() {
     const presetSelect = document.getElementById("presetSelect");
     if (presetSelect) {
@@ -456,18 +495,27 @@
       Object.entries(PRESETS).forEach(([key, preset]) => {
         const opt = document.createElement("option");
         opt.value = key;
-        opt.textContent = preset.name;
+        opt.textContent = preset.role ? `${preset.name} · ${preset.role}` : preset.name;
         presetSelect.appendChild(opt);
       });
       presetSelect.value = currentPresetKey;
 
       presetSelect.addEventListener("change", () => {
-        currentPresetKey = presetSelect.value;
         presetSelect.blur();
-        fullPanicReset();
-        engine.loadPatch(clonePatch(currentPresetKey));
-        syncUIFromPatch();
+        applyPreset(presetSelect.value);
       });
+
+      document.querySelectorAll(".variation-btn[data-variation]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          btn.blur();
+          engine.setMacroVariation(btn.dataset.variation);
+          clearVariationHighlight();
+          btn.classList.add("active");
+          syncUIFromPatch();
+        });
+      });
+
+      applyPreset(currentPresetKey);
     }
 
     // Mode toggle (EASY <-> ADVANCED)

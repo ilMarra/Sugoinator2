@@ -12,7 +12,7 @@
     <!-- TOP HEADER BAR -->
     <header class="top-bar">
       <div class="brand-cluster">
-        <div class="logo-badge">★ SUGOINATOR <span class="ver">v2.0 LITE</span></div>
+        <div class="logo-badge">★ SUGOINATOR <span class="ver">2</span></div>
         <div class="status-pills">
           <span class="pill" id="voiceCountDisplay">POLY: 0/6</span>
           <span class="pill pill-safe" id="limiterLed">LIMITER: SAFE</span>
@@ -22,6 +22,7 @@
       <div class="preset-cluster">
         <label for="presetSelect" class="micro-label">PRESET</label>
         <select id="presetSelect" class="y2k-select"></select>
+        <span id="presetInfo" class="preset-info" aria-live="polite"></span>
       </div>
 
       <div class="mode-cluster">
@@ -79,38 +80,39 @@
     <section id="easyPanel" class="panel-easy">
       <div class="macro-header">
         <span class="deco-tag">✦ HYPER-MACROS &amp; ARCADE FX PADS ✦</span>
-        <span class="deco-sub">Premi un tasto e tieni premuti i pad arcade mentre suoni</span>
+        <span class="deco-sub">Macro centrate sul preset: 50% = suono originale</span>
+      </div>
+
+      <div class="variation-row" role="group" aria-label="Varianti preset">
+        <button class="variation-btn active" type="button" data-variation="original">ORIGINAL</button>
+        <button class="variation-btn" type="button" data-variation="clean">CLEAN</button>
+        <button class="variation-btn" type="button" data-variation="wide">WIDE</button>
+        <button class="variation-btn" type="button" data-variation="destroyed">DESTROYED</button>
       </div>
 
       <div class="macro-grid">
-        <div class="knob-control knob-macro" data-param="macros.vibe" data-min="0" data-max="1" data-curve="linear" data-default="0.45" data-unit="%">
+        <div class="knob-control knob-macro" data-param="macros.bright" data-min="0" data-max="1" data-curve="linear" data-default="0.5" data-unit="%">
           <div class="knob-dial"><div class="knob-indicator"></div></div>
-          <span class="knob-label">VIBE / DETUNE</span>
-          <span class="knob-value">45%</span>
+          <span class="knob-label">BRIGHT</span>
+          <span class="knob-value">50%</span>
         </div>
 
-        <div class="knob-control knob-macro" data-param="macros.crush" data-min="0" data-max="1" data-curve="linear" data-default="0.20" data-unit="%">
+        <div class="knob-control knob-macro" data-param="macros.destroy" data-min="0" data-max="1" data-curve="linear" data-default="0.5" data-unit="%">
           <div class="knob-dial"><div class="knob-indicator"></div></div>
-          <span class="knob-label">CRUSH / DESTROY</span>
-          <span class="knob-value">20%</span>
+          <span class="knob-label">DESTROY</span>
+          <span class="knob-value">50%</span>
         </div>
 
-        <div class="knob-control knob-macro" data-param="macros.filter" data-min="0" data-max="1" data-curve="linear" data-default="0.65" data-unit="%">
+        <div class="knob-control knob-macro" data-param="macros.space" data-min="0" data-max="1" data-curve="linear" data-default="0.5" data-unit="%">
           <div class="knob-dial"><div class="knob-indicator"></div></div>
-          <span class="knob-label">FILTER</span>
-          <span class="knob-value">65%</span>
+          <span class="knob-label">SPACE</span>
+          <span class="knob-value">50%</span>
         </div>
 
-        <div class="knob-control knob-macro" data-param="macros.glide" data-min="0" data-max="1" data-curve="linear" data-default="0.10" data-unit="%">
+        <div class="knob-control knob-macro" data-param="macros.movement" data-min="0" data-max="1" data-curve="linear" data-default="0.5" data-unit="%">
           <div class="knob-dial"><div class="knob-indicator"></div></div>
-          <span class="knob-label">GLIDE</span>
-          <span class="knob-value">10%</span>
-        </div>
-
-        <div class="knob-control knob-macro" data-param="macros.space" data-min="0" data-max="1" data-curve="linear" data-default="0.40" data-unit="%">
-          <div class="knob-dial"><div class="knob-indicator"></div></div>
-          <span class="knob-label">SPACE / AIR</span>
-          <span class="knob-value">40%</span>
+          <span class="knob-label">MOVEMENT</span>
+          <span class="knob-value">50%</span>
         </div>
       </div>
 

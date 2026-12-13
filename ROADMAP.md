@@ -6,7 +6,7 @@ Sugoinator 2 non vuole competere con i grandi sintetizzatori sul sound design da
 
 Pubblico principale: producer bedroom, anche poco esperti di sound design, che lavorano con preset semplici ma professionali.
 
-## Fase 1 — Preset production-ready
+## Fase 1 — Preset production-ready ✅
 
 - Ribilanciare gli 8 preset originali in ottica mix.
 - Ridurre aria, delay e larghezza stereo quando rendono il suono difficile da incastrare.
@@ -16,7 +16,7 @@ Pubblico principale: producer bedroom, anche poco esperti di sound design, che l
 - Aggiungere descrizione, ottava consigliata, chord mode consigliato e BPM suggerito.
 - Prevedere varianti Clean / Wide / Destroyed.
 
-## Fase 2 — Macro relative
+## Fase 2 — Macro relative ✅
 
 - Sostituire le macro assolute con controlli relativi al preset.
 - Al centro deve suonare il preset originale.

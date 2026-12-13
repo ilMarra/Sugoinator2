@@ -62,6 +62,7 @@
     constructor(initialPatch) {
       this.ctx = null;
       this.patch = initialPatch;
+      this.basePatch = JSON.parse(JSON.stringify(initialPatch));
       this.voices = [];
       this.activeChords = new Map();
       this.chordMode = "mono";
@@ -317,41 +318,61 @@
     }
 
     /**
-     * Gestione delle 3 Macro principali + Vibe/Glide:
-     * 1) crush / destroy -> DESTROY (drive, foldback/clip e bitcrush)
-     * 2) filter / bright -> BRIGHT / FILTER (cutoff + airBoost 7kHz)
-     * 3) space           -> SPACE (apertura stereo Haas + mix delay)
+     * Macro relative al preset, centrate a 0.5.
+     * Al centro i parametri restano quelli originali del preset; muovendo la
+     * manopola si applica uno scostamento calcolato sempre dalla base, senza
+     * accumuli e senza salti al primo movimento.
      */
     applyMacro(macroName, val) {
+      const aliases = { crush: "destroy", filter: "bright", bright: "bright", vibe: "movement", glide: "movement" };
+      const name = aliases[macroName] || macroName;
       const p = this.patch;
+      const base = this.basePatch || p;
       const v = Math.max(0, Math.min(1, val));
+      const delta = (v - 0.5) * 2; // -1..+1, 0 = preset originale
+      const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
+      const toward = (from, ceiling, floor = 0) =>
+        delta >= 0 ? from + delta * (ceiling - from) * 0.75 : floor + (from - floor) * (1 + delta * 0.85);
 
-      if (macroName === "crush" || macroName === "destroy") {
-        p.macros.crush = v;
-        p.fx.crushBits = Math.round(15 - v * 11);
-        p.fx.crushMix = Number((v * 0.68).toFixed(3));
-        p.fx.driveAmount = Number((0.12 + v * 0.88).toFixed(3));
-        p.fx.driveMix = Number((0.08 + v * 0.70).toFixed(3));
-      } else if (macroName === "filter" || macroName === "bright") {
-        p.macros.filter = v;
-        p.filter.cutoff = Math.round(110 * Math.pow(16500 / 110, v));
-        p.fx.airBoost = Number((v * 13.5).toFixed(1));
-      } else if (macroName === "space") {
-        p.macros.space = v;
-        p.fx.haasMs = Number((v * 12.0).toFixed(1));
-        p.fx.delayMix = Number((v * 0.56).toFixed(3));
-        p.fx.delayFeedback = Number((0.18 + v * 0.36).toFixed(3));
-      } else if (macroName === "vibe") {
-        p.macros.vibe = v;
-        p.osc.unisonDetune = Math.round(4 + v * 64);
-      } else if (macroName === "glide") {
-        p.macros.glide = v;
-        p.glide.time = Number((v * 0.30).toFixed(3));
+      if (!p.macros) p.macros = {};
+      p.macros[name] = v;
+
+      if (name === "bright") {
+        p.filter.cutoff = Math.round(clamp(base.filter.cutoff * Math.pow(2, delta * 1.35), 60, 17500));
+        p.fx.airBoost = Number(clamp(base.fx.airBoost + delta * 5, 0, 14).toFixed(1));
+      } else if (name === "destroy") {
+        p.fx.crushBits = Math.round(clamp(base.fx.crushBits - delta * 5, 4, 16));
+        p.fx.crushMix = Number(toward(base.fx.crushMix, 0.72).toFixed(3));
+        p.fx.driveAmount = Number(toward(base.fx.driveAmount, 1).toFixed(3));
+        p.fx.driveMix = Number(toward(base.fx.driveMix, 0.78).toFixed(3));
+      } else if (name === "space") {
+        p.fx.haasMs = Number(toward(base.fx.haasMs, 13).toFixed(1));
+        p.fx.delayMix = Number(toward(base.fx.delayMix, 0.55).toFixed(3));
+        p.fx.delayFeedback = Number(toward(base.fx.delayFeedback, 0.62, 0.08).toFixed(3));
+      } else if (name === "movement") {
+        p.osc.unisonDetune = Math.round(clamp(base.osc.unisonDetune + delta * 22, 0, 80));
+        p.lfo.rate = Number(clamp(base.lfo.rate * Math.pow(2, delta * 0.7), 0.1, 20).toFixed(2));
+        p.lfo.filterDepth = Math.round(toward(base.lfo.filterDepth, Math.max(base.lfo.filterDepth, 650)));
+        p.lfo.pitchDepth = Number(toward(base.lfo.pitchDepth, Math.max(base.lfo.pitchDepth, 16)).toFixed(1));
       }
+    }
+
+    setMacroVariation(variation) {
+      const variations = {
+        original: { bright: 0.5, destroy: 0.5, space: 0.5, movement: 0.5 },
+        clean: { bright: 0.45, destroy: 0.15, space: 0.25, movement: 0.4 },
+        wide: { bright: 0.55, destroy: 0.45, space: 0.82, movement: 0.62 },
+        destroyed: { bright: 0.6, destroy: 0.9, space: 0.55, movement: 0.65 }
+      };
+      const macros = variations[variation];
+      if (!macros) return;
+      Object.entries(macros).forEach(([name, value]) => this.applyMacro(name, value));
+      if (this.ctx) this.applyAllParameters();
     }
 
     loadPatch(newPatch) {
       this.patch = JSON.parse(JSON.stringify(newPatch));
+      this.basePatch = JSON.parse(JSON.stringify(newPatch));
       if (this.ctx) {
         this.applyAllParameters();
       }

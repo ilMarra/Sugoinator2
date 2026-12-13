@@ -1,6 +1,7 @@
 /**
  * SUGOINATOR - Digicore / Hyperpop / Kawaii Signature Presets (Pure JSON State)
- * 8 preset "apri e suona" bilanciati nel gain e scolpiti per produzione immediata.
+ * 8 preset "apri e suona" ribilanciati per il mix: meno aria, delay e larghezza di default.
+ * Le macro sono relative e centrate a 0.5: al centro suona il preset originale.
  */
 (function (global) {
   "use strict";
@@ -9,19 +10,16 @@
     kawaiiBubble: {
       name: "Kawaii Bubble",
       category: "Pluck",
+      description: "Pluck bubble per melodie e arp kawaii, già pulito sotto.",
+      role: "Melodia / Arp",
+      recommended: { octave: 4, chordMode: "mono", bpm: 150 },
       mono: false,
-      macros: {
-        vibe: 0.44,
-        crush: 0.12,
-        filter: 0.68,
-        glide: 0.05,
-        space: 0.48
-      },
+      macros: { bright: 0.5, destroy: 0.5, space: 0.5, movement: 0.5 },
       osc: {
         waveform: "sawtooth",
         unisonVoices: 3,
         unisonDetune: 22,
-        subLevel: 0.44,
+        subLevel: 0.28,
         subOctave: 0,
         subWaveform: "triangle",
         pitchEnvAmt: 24,
@@ -38,33 +36,30 @@
         driveAmount: 0.22,
         driveType: "soft",
         driveMix: 0.16,
-        airBoost: 10.0,
-        haasMs: 10,
+        airBoost: 6.0,
+        haasMs: 7,
         glitchRate: 16,
         glitchMix: 0.0,
         delayTime: 0.24,
-        delayFeedback: 0.36,
-        delayMix: 0.32
+        delayFeedback: 0.28,
+        delayMix: 0.18
       },
-      master: { volume: 0.78 }
+      master: { volume: 0.76 }
     },
 
     crystalToy: {
       name: "Crystal Toy",
       category: "Bell Pluck",
+      description: "Toy bell luminosa per topline e arpeggi delicati.",
+      role: "Melodia / Arp",
+      recommended: { octave: 4, chordMode: "mono", bpm: 145 },
       mono: false,
-      macros: {
-        vibe: 0.48,
-        crush: 0.18,
-        filter: 0.82,
-        glide: 0.0,
-        space: 0.52
-      },
+      macros: { bright: 0.5, destroy: 0.5, space: 0.5, movement: 0.5 },
       osc: {
         waveform: "triangle",
         unisonVoices: 3,
         unisonDetune: 18,
-        subLevel: 0.38,
+        subLevel: 0.3,
         subOctave: 2,
         subWaveform: "sine",
         pitchEnvAmt: 12,
@@ -77,17 +72,17 @@
       lfo: { shape: "sine", rate: 6.0, filterDepth: 120, pitchDepth: 4 },
       fx: {
         crushBits: 12,
-        crushMix: 0.16,
+        crushMix: 0.1,
         driveAmount: 0.18,
         driveType: "soft",
         driveMix: 0.14,
-        airBoost: 12.0,
-        haasMs: 10,
+        airBoost: 7.0,
+        haasMs: 7,
         glitchRate: 32,
         glitchMix: 0.0,
         delayTime: 0.22,
-        delayFeedback: 0.40,
-        delayMix: 0.36
+        delayFeedback: 0.3,
+        delayMix: 0.2
       },
       master: { volume: 0.78 }
     },
@@ -95,19 +90,16 @@
     futuristicSaw: {
       name: "Futuristic Saw",
       category: "Lead",
+      description: "Lead saw moderno per hook e melodie principali.",
+      role: "Lead",
+      recommended: { octave: 3, chordMode: "mono", bpm: 150 },
       mono: false,
-      macros: {
-        vibe: 0.76,
-        crush: 0.25,
-        filter: 0.85,
-        glide: 0.26,
-        space: 0.46
-      },
+      macros: { bright: 0.5, destroy: 0.5, space: 0.5, movement: 0.5 },
       osc: {
         waveform: "sawtooth",
         unisonVoices: 4,
-        unisonDetune: 42,
-        subLevel: 0.38,
+        unisonDetune: 34,
+        subLevel: 0.18,
         subOctave: -1,
         subWaveform: "square",
         pitchEnvAmt: 3,
@@ -123,14 +115,14 @@
         crushMix: 0.12,
         driveAmount: 0.42,
         driveType: "soft",
-        driveMix: 0.34,
-        airBoost: 8.5,
-        haasMs: 11,
+        driveMix: 0.26,
+        airBoost: 5.0,
+        haasMs: 7,
         glitchRate: 24,
         glitchMix: 0.0,
         delayTime: 0.26,
         delayFeedback: 0.34,
-        delayMix: 0.28
+        delayMix: 0.18
       },
       master: { volume: 0.75 }
     },
@@ -138,14 +130,11 @@
     bitCrushedGameboy: {
       name: "Bit-Crushed Gameboy",
       category: "Chiptune Lead",
+      description: "Lead chiptune sporco per hook arcade e drop glitch.",
+      role: "Lead / FX",
+      recommended: { octave: 4, chordMode: "mono", bpm: 160 },
       mono: false,
-      macros: {
-        vibe: 0.32,
-        crush: 0.68,
-        filter: 0.64,
-        glide: 0.14,
-        space: 0.34
-      },
+      macros: { bright: 0.5, destroy: 0.5, space: 0.5, movement: 0.5 },
       osc: {
         waveform: "square",
         unisonVoices: 2,
@@ -160,20 +149,20 @@
       ampEnv: { attack: 0.002, decay: 0.28, sustain: 0.76, release: 0.18 },
       filter: { type: "lowpass", cutoff: 3800, resonance: 7.8 },
       filterEnv: { amount: 4600, decay: 0.20 },
-      lfo: { shape: "square", rate: 12.0, filterDepth: 0, pitchDepth: 14 },
+      lfo: { shape: "square", rate: 12.0, filterDepth: 0, pitchDepth: 8 },
       fx: {
         crushBits: 6,
-        crushMix: 0.62,
+        crushMix: 0.48,
         driveAmount: 0.54,
         driveType: "hard",
-        driveMix: 0.42,
-        airBoost: 6.5,
-        haasMs: 8,
+        driveMix: 0.34,
+        airBoost: 4.0,
+        haasMs: 5,
         glitchRate: 32,
         glitchMix: 0.0,
         delayTime: 0.18,
         delayFeedback: 0.30,
-        delayMix: 0.24
+        delayMix: 0.14
       },
       master: { volume: 0.74 }
     },
@@ -181,61 +170,55 @@
     blown808: {
       name: "Blown 808",
       category: "808 Bass",
+      description: "808 mono con pitch drop e armoniche distorte, sub solido.",
+      role: "Basso",
+      recommended: { octave: 2, chordMode: "mono", bpm: 140 },
       mono: true,
-      macros: {
-        vibe: 0.05,
-        crush: 0.76,
-        filter: 0.34,
-        glide: 0.30,
-        space: 0.04
-      },
+      macros: { bright: 0.5, destroy: 0.5, space: 0.5, movement: 0.5 },
       osc: {
         waveform: "sine",
         unisonVoices: 1,
         unisonDetune: 0,
-        subLevel: 0.66,
+        subLevel: 0.55,
         subOctave: -1,
         subWaveform: "triangle",
         pitchEnvAmt: 24,
         pitchEnvDecay: 0.048
       },
       glide: { time: 0.090 },
-      ampEnv: { attack: 0.003, decay: 0.76, sustain: 0.68, release: 0.24 },
+      ampEnv: { attack: 0.003, decay: 1.1, sustain: 0.82, release: 0.24 },
       filter: { type: "lowpass", cutoff: 540, resonance: 5.2 },
       filterEnv: { amount: 1600, decay: 0.18 },
       lfo: { shape: "sine", rate: 2.0, filterDepth: 0, pitchDepth: 0 },
       fx: {
         crushBits: 8,
-        crushMix: 0.22,
+        crushMix: 0.14,
         driveAmount: 0.86,
         driveType: "fold",
-        driveMix: 0.72,
-        airBoost: 2.0,
+        driveMix: 0.55,
+        airBoost: 1.0,
         haasMs: 0,
         glitchRate: 16,
         glitchMix: 0.0,
         delayTime: 0.18,
         delayFeedback: 0.10,
-        delayMix: 0.02
+        delayMix: 0.0
       },
-      master: { volume: 0.80 }
+      master: { volume: 0.78 }
     },
 
     cyberReese: {
       name: "Cyber Reese",
       category: "Reese Bass",
+      description: "Reese bass in movimento per drop e sezioni aggressive.",
+      role: "Basso",
+      recommended: { octave: 2, chordMode: "mono", bpm: 150 },
       mono: true,
-      macros: {
-        vibe: 0.84,
-        crush: 0.44,
-        filter: 0.48,
-        glide: 0.28,
-        space: 0.32
-      },
+      macros: { bright: 0.5, destroy: 0.5, space: 0.5, movement: 0.5 },
       osc: {
         waveform: "sawtooth",
         unisonVoices: 4,
-        unisonDetune: 52,
+        unisonDetune: 44,
         subLevel: 0.55,
         subOctave: -1,
         subWaveform: "sine",
@@ -252,14 +235,14 @@
         crushMix: 0.18,
         driveAmount: 0.56,
         driveType: "hard",
-        driveMix: 0.48,
-        airBoost: 5.5,
-        haasMs: 9.5,
+        driveMix: 0.4,
+        airBoost: 3.5,
+        haasMs: 2,
         glitchRate: 16,
         glitchMix: 0.0,
         delayTime: 0.22,
-        delayFeedback: 0.22,
-        delayMix: 0.14
+        delayFeedback: 0.12,
+        delayMix: 0.05
       },
       master: { volume: 0.76 }
     },
@@ -267,26 +250,23 @@
     animeMaj7Cloud: {
       name: "Anime Maj7 Cloud",
       category: "Pad / Chord",
+      description: "Pad morbido per accordi anime e progressioni emotive.",
+      role: "Accordi / Pad",
+      recommended: { octave: 3, chordMode: "kawaii_maj7", bpm: 135 },
       mono: false,
-      macros: {
-        vibe: 0.82,
-        crush: 0.16,
-        filter: 0.58,
-        glide: 0.16,
-        space: 0.80
-      },
+      macros: { bright: 0.5, destroy: 0.5, space: 0.5, movement: 0.5 },
       osc: {
         waveform: "sawtooth",
         unisonVoices: 4,
         unisonDetune: 48,
-        subLevel: 0.30,
+        subLevel: 0.18,
         subOctave: 1,
         subWaveform: "triangle",
         pitchEnvAmt: 0,
         pitchEnvDecay: 0.040
       },
       glide: { time: 0.050 },
-      ampEnv: { attack: 0.22, decay: 0.60, sustain: 0.86, release: 0.90 },
+      ampEnv: { attack: 0.22, decay: 0.60, sustain: 0.86, release: 0.75 },
       filter: { type: "lowpass", cutoff: 2400, resonance: 3.6 },
       filterEnv: { amount: 2200, decay: 0.65 },
       lfo: { shape: "sine", rate: 1.8, filterDepth: 520, pitchDepth: 9 },
@@ -296,13 +276,13 @@
         driveAmount: 0.24,
         driveType: "soft",
         driveMix: 0.18,
-        airBoost: 11.5,
-        haasMs: 11.5,
+        airBoost: 6.5,
+        haasMs: 8,
         glitchRate: 16,
         glitchMix: 0.0,
         delayTime: 0.33,
-        delayFeedback: 0.48,
-        delayMix: 0.46
+        delayFeedback: 0.34,
+        delayMix: 0.28
       },
       master: { volume: 0.74 }
     },
@@ -310,26 +290,23 @@
     nostalgiaBell: {
       name: "Nostalgia Bell",
       category: "Bell",
+      description: "Campana nostalgica per melodie emotive e intro.",
+      role: "Melodia",
+      recommended: { octave: 4, chordMode: "mono", bpm: 130 },
       mono: false,
-      macros: {
-        vibe: 0.52,
-        crush: 0.22,
-        filter: 0.84,
-        glide: 0.0,
-        space: 0.74
-      },
+      macros: { bright: 0.5, destroy: 0.5, space: 0.5, movement: 0.5 },
       osc: {
         waveform: "triangle",
         unisonVoices: 3,
         unisonDetune: 20,
-        subLevel: 0.34,
+        subLevel: 0.26,
         subOctave: 2,
         subWaveform: "sine",
         pitchEnvAmt: 12,
         pitchEnvDecay: 0.015
       },
       glide: { time: 0.0 },
-      ampEnv: { attack: 0.002, decay: 0.88, sustain: 0.05, release: 1.25 },
+      ampEnv: { attack: 0.002, decay: 0.88, sustain: 0.05, release: 0.95 },
       filter: { type: "lowpass", cutoff: 9600, resonance: 5.8 },
       filterEnv: { amount: 4400, decay: 0.35 },
       lfo: { shape: "sine", rate: 6.2, filterDepth: 220, pitchDepth: 7 },
@@ -339,13 +316,13 @@
         driveAmount: 0.20,
         driveType: "soft",
         driveMix: 0.15,
-        airBoost: 11.0,
-        haasMs: 10.5,
+        airBoost: 6.5,
+        haasMs: 7,
         glitchRate: 32,
         glitchMix: 0.0,
         delayTime: 0.29,
-        delayFeedback: 0.50,
-        delayMix: 0.46
+        delayFeedback: 0.34,
+        delayMix: 0.26
       },
       master: { volume: 0.76 }
     }
