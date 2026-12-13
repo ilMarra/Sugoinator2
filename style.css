@@ -1,0 +1,688 @@
+/* ==========================================================================
+   SUGOINATOR v2.0 LITE — Anime / Y2K Hyperpop UI
+   Zero backdrop-filter, zero heavy blur shadows, GPU-friendly flat layers.
+   ========================================================================== */
+
+:root {
+  --bg-deep: #090714;
+  --chassis-bg: #110e24;
+  --panel-bg: #171330;
+  --module-bg: #120f26;
+  --border-dim: #2f285c;
+  --pink: #ff2a85;
+  --cyan: #00f0ff;
+  --lime: #b8ff00;
+  --text-main: #f4f2ff;
+  --text-muted: #9b94c4;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+body {
+  background-color: var(--bg-deep);
+  background-image:
+    linear-gradient(rgba(0, 240, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 42, 133, 0.04) 1px, transparent 1px);
+  background-size: 28px 28px;
+  color: var(--text-main);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 12px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ==================== MAIN CHASSIS ==================== */
+.synth-chassis {
+  width: 100%;
+  max-width: 980px;
+  background: var(--chassis-bg);
+  border: 2px solid var(--border-dim);
+  border-radius: 12px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* ==================== TOP HEADER ==================== */
+.top-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  background: var(--panel-bg);
+  border: 1px solid var(--border-dim);
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+
+.brand-cluster {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo-badge {
+  font-weight: 900;
+  font-size: 1.05rem;
+  letter-spacing: 0.08em;
+  color: var(--cyan);
+}
+
+.logo-badge .ver {
+  background: var(--pink);
+  color: #fff;
+  font-size: 0.68rem;
+  padding: 2px 6px;
+  border-radius: 4px;
+  vertical-align: middle;
+}
+
+.status-pills {
+  display: flex;
+  gap: 6px;
+}
+
+.pill {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: #0b091a;
+  border: 1px solid var(--border-dim);
+  color: var(--cyan);
+  font-variant-numeric: tabular-nums;
+}
+
+.pill-safe {
+  color: var(--lime);
+  border-color: rgba(184, 255, 0, 0.35);
+}
+
+.pill-safe.limiting {
+  background: var(--pink);
+  color: #fff;
+  border-color: var(--pink);
+}
+
+.preset-cluster {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.micro-label {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+.y2k-select,
+.y2k-select-sm {
+  background: #0b091a;
+  color: var(--text-main);
+  border: 1px solid var(--cyan);
+  border-radius: 6px;
+  font-weight: 700;
+  cursor: pointer;
+  outline: none;
+}
+
+.y2k-select {
+  padding: 6px 10px;
+  font-size: 0.85rem;
+}
+
+.y2k-select-sm {
+  padding: 4px 7px;
+  font-size: 0.75rem;
+}
+
+.mode-cluster {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mode-switch {
+  display: flex;
+  background: #0b091a;
+  border: 1px solid var(--border-dim);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.mode-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-weight: 800;
+  font-size: 0.75rem;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+
+.mode-btn.active {
+  background: var(--cyan);
+  color: #090714;
+}
+
+.panic-btn {
+  background: #3b0d22;
+  color: #ff6aa8;
+  border: 1px solid var(--pink);
+  border-radius: 6px;
+  font-weight: 900;
+  font-size: 0.78rem;
+  padding: 6px 12px;
+  cursor: pointer;
+  letter-spacing: 0.06em;
+}
+
+.panic-btn:hover,
+.panic-btn:active {
+  background: var(--pink);
+  color: #fff;
+}
+
+/* ==================== SCOPE & QUICK PERFORMANCE STRIP ==================== */
+.scope-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--panel-bg);
+  border: 1px solid var(--border-dim);
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+
+.scope-box {
+  position: relative;
+  width: 280px;
+  height: 64px;
+  background: #070510;
+  border: 1px solid var(--border-dim);
+  border-radius: 6px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+#scopeCanvas {
+  display: block;
+  width: 280px;
+  height: 64px;
+}
+
+.scope-tag {
+  position: absolute;
+  bottom: 2px;
+  right: 6px;
+  font-size: 0.6rem;
+  font-weight: 700;
+  color: rgba(0, 240, 255, 0.5);
+  pointer-events: none;
+}
+
+.performance-quickbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  flex: 1;
+  justify-content: center;
+}
+
+.perf-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: #0e0b1f;
+  border: 1px solid var(--border-dim);
+  border-radius: 6px;
+  padding: 6px 10px;
+}
+
+.arp-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.toggle-btn {
+  background: #1a1536;
+  color: var(--text-muted);
+  border: 1px solid var(--border-dim);
+  border-radius: 5px;
+  font-weight: 900;
+  font-size: 0.75rem;
+  padding: 4px 10px;
+  cursor: pointer;
+  min-width: 48px;
+}
+
+.toggle-btn.active {
+  background: var(--lime);
+  color: #090714;
+  border-color: var(--lime);
+}
+
+.master-box {
+  display: flex;
+  align-items: center;
+}
+
+/* ==================== EASY MODE PANEL ==================== */
+.panel-easy {
+  background: var(--panel-bg);
+  border: 1px solid var(--border-dim);
+  border-radius: 8px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.macro-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  border-bottom: 1px solid var(--border-dim);
+  padding-bottom: 8px;
+}
+
+.deco-tag {
+  font-weight: 900;
+  font-size: 0.82rem;
+  color: var(--pink);
+  letter-spacing: 0.08em;
+}
+
+.deco-sub {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.macro-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+  justify-items: center;
+}
+
+/* ==================== ARCADE MOMENTARY PADS ==================== */
+.arcade-pads-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 2px;
+}
+
+.arcade-pad {
+  background: #0d0a1c;
+  border: 2px solid var(--border-dim);
+  border-radius: 8px;
+  padding: 10px 8px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  touch-action: none;
+}
+
+.arcade-pad .pad-title {
+  font-weight: 900;
+  font-size: 0.86rem;
+  letter-spacing: 0.05em;
+}
+
+.arcade-pad .pad-sub {
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.pad-pink {
+  border-color: rgba(255, 42, 133, 0.55);
+  color: var(--pink);
+}
+.pad-pink.active,
+.pad-pink:active {
+  background: var(--pink);
+  border-color: var(--pink);
+  color: #fff;
+}
+.pad-pink.active .pad-sub,
+.pad-pink:active .pad-sub {
+  color: #fff;
+}
+
+.pad-cyan {
+  border-color: rgba(0, 240, 255, 0.55);
+  color: var(--cyan);
+}
+.pad-cyan.active,
+.pad-cyan:active {
+  background: var(--cyan);
+  border-color: var(--cyan);
+  color: #090714;
+}
+.pad-cyan.active .pad-sub,
+.pad-cyan:active .pad-sub {
+  color: #090714;
+}
+
+.pad-lime {
+  border-color: rgba(184, 255, 0, 0.55);
+  color: var(--lime);
+}
+.pad-lime.active,
+.pad-lime:active {
+  background: var(--lime);
+  border-color: var(--lime);
+  color: #090714;
+}
+.pad-lime.active .pad-sub,
+.pad-lime:active .pad-sub {
+  color: #090714;
+}
+
+/* ==================== ROTARY KNOBS ==================== */
+.knob-control {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: ns-resize;
+  touch-action: none;
+}
+
+.knob-dial {
+  position: relative;
+  border-radius: 50%;
+  background: #0b091a;
+  border: 2px solid var(--cyan);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.knob-macro .knob-dial {
+  width: 58px;
+  height: 58px;
+  border-width: 3px;
+  border-color: var(--pink);
+}
+
+.knob-sm .knob-dial {
+  width: 36px;
+  height: 36px;
+}
+
+.knob-control.dragging .knob-dial {
+  border-color: var(--lime);
+}
+
+.knob-indicator {
+  position: absolute;
+  inset: 0;
+  transform: rotate(0deg);
+}
+
+.knob-indicator::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 3px;
+  height: 34%;
+  background: #fff;
+  border-radius: 2px;
+}
+
+.knob-label {
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.knob-macro .knob-label {
+  font-size: 0.74rem;
+  color: var(--text-main);
+}
+
+.knob-value {
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: var(--cyan);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==================== ADVANCED MODE RACK ==================== */
+.panel-advanced {
+  background: var(--panel-bg);
+  border: 1px solid var(--border-dim);
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.adv-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 10px;
+}
+
+.dsp-module {
+  background: var(--module-bg);
+  border: 1px solid var(--border-dim);
+  border-radius: 6px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.module-title {
+  font-size: 0.74rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: var(--cyan);
+  border-bottom: 1px solid var(--border-dim);
+  padding-bottom: 4px;
+}
+
+.select-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.toggle-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #0b091a;
+  border: 1px solid var(--border-dim);
+  border-radius: 4px;
+  padding: 3px 7px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.knob-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-around;
+  gap: 8px;
+}
+
+/* ==================== GRAPHICAL WAVEFORM PREVIEW ==================== */
+.wave-preview-box {
+  background: #070510;
+  border: 1px solid var(--border-dim);
+  border-radius: 5px;
+  padding: 4px;
+  cursor: pointer;
+}
+
+.wave-preview-box canvas {
+  display: block;
+  width: 100%;
+  height: 44px;
+}
+
+.wave-preview-sm canvas {
+  height: 36px;
+}
+
+.wave-legend {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.64rem;
+  font-weight: 800;
+  padding-top: 2px;
+}
+
+.leg-osc { color: var(--cyan); }
+.leg-sub { color: var(--pink); }
+.leg-lfo { color: var(--lime); }
+
+/* ==================== KEYBOARD DOCK ==================== */
+.keyboard-dock {
+  background: var(--panel-bg);
+  border: 1px solid var(--border-dim);
+  border-radius: 8px;
+  padding: 10px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.kb-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.kb-hint {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.oct-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.oct-btn {
+  background: #0b091a;
+  color: var(--cyan);
+  border: 1px solid var(--cyan);
+  border-radius: 5px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 4px 8px;
+  cursor: pointer;
+}
+
+.oct-btn:active {
+  background: var(--cyan);
+  color: #090714;
+}
+
+.oct-readout {
+  font-size: 0.76rem;
+  font-weight: 900;
+  color: var(--lime);
+  min-width: 48px;
+  text-align: center;
+}
+
+.piano-keys {
+  position: relative;
+  width: 100%;
+  height: 112px;
+  display: flex;
+  touch-action: none;
+}
+
+.key-white {
+  flex: 1;
+  height: 100%;
+  background: #f5f4ff;
+  border: 1px solid #2b254d;
+  border-radius: 0 0 5px 5px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 6px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: #4f4878;
+  cursor: pointer;
+}
+
+.key-white.active {
+  background: var(--cyan);
+  color: #090714;
+}
+
+.key-black {
+  position: absolute;
+  top: 0;
+  width: 4.5%;
+  height: 62%;
+  transform: translateX(-50%);
+  background: #141029;
+  border: 1px solid #000;
+  border-radius: 0 0 4px 4px;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 5px;
+  font-size: 0.62rem;
+  font-weight: 800;
+  color: var(--pink);
+  cursor: pointer;
+}
+
+.key-black.active {
+  background: var(--pink);
+  color: #fff;
+}
+
+@media (max-width: 720px) {
+  .macro-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .arcade-pads-row {
+    grid-template-columns: 1fr;
+  }
+}

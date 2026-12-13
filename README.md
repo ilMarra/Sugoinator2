@@ -1,0 +1,31 @@
+# Sugoinator 2
+
+Sintetizzatore web digicore / hyperpop pensato per chi vuole ottenere rapidamente suoni efficaci in produzione, senza dover partire da zero con il sound design.
+
+## Obiettivo
+
+Apri il browser, scegli un preset, suona un'idea e portala nella tua DAW.
+
+Sugoinator 2 nasce come evoluzione separata del progetto originale [Sugoinator](https://github.com/ilMarra/Sugoinator), che resta intatto.
+
+## Stato attuale
+
+Questa repository contiene la base di partenza copiata dal progetto originale:
+
+- interfaccia Easy / Advanced
+- 8 preset digicore, hyperpop e kawaii
+- motore DSP Web Audio con polifonia a 6 voci
+- chord mode, auto-arp e pad FX momentanei
+- nessun framework e nessuna dipendenza esterna
+
+Per aprire la versione attuale è sufficiente servire `index.html` tramite un server statico locale.
+
+## Direzione del progetto
+
+Le priorità sono descritte in [ROADMAP.md](ROADMAP.md). In sintesi:
+
+1. preset più puliti e pronti per il mix;
+2. macro relative che non distruggano il carattere del preset;
+3. BPM, sincronizzazione, scala bloccabile ed export WAV;
+4. preset browser, pattern demo e supporto MIDI;
+5. miglioramenti al motore audio.
